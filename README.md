@@ -167,8 +167,8 @@ Melodyne and his feedback, line by line. Every behaviour was checked in Melodyne
 
 ## Credits
 
-- **Amirali Amiri** — project lead, design, testing and documentation
-- **Mehdi Farahmand** — testing on a second computer, which found the problems a single setup never shows. Thank you,
+- **Amirali Amiri** ([@amiriaz2289-ux](https://github.com/amiriaz2289-ux)) — project lead, design, testing and documentation
+- **Mehdi Farahmand** ([@mmfarahmand](https://github.com/mmfarahmand)) — testing on a second computer, which found the problems a single setup never shows. Thank you,
   Mehdi.
 - **Claude (Anthropic)** — code, written with Amirali in Claude Code
 
