@@ -1026,6 +1026,15 @@ class NoteNav:
         top = y - height
         raw = ocr.raw_capture(left, top, width, 2 * height + 1)
         drawn = navmodel.drawn_note(raw, left, top, width, 2 * height + 1, xs, xe, y, height) if raw else None
+        if drawn is None and raw:
+            # Half a row was too little with small rows (12 px, the Tempo and
+            # Sound Editors open): a note 50 cents or more off its row, or a
+            # quiet one drawn as a thin line, was "nothing drawn", and with
+            # Alt+Z too "too short to select" (2026-11-15). Three quarters of
+            # a row, the nearest still first.
+            drawn = navmodel.drawn_note(raw, left, top, width, 2 * height + 1, xs, xe, y, height * 1.5)
+            if drawn is not None:
+                devlog.trace("nav: %s drawn %d px off its row" % (self._describe(note), drawn[2] - y))
         again = getattr(self, "_rows_again", (None, None))
         if drawn is None and tries < 4 and not (again[0] == gen and again[1] == rows):
             # Nothing drawn where the note should be: the rows are read
@@ -1037,6 +1046,8 @@ class NoteNav:
             devlog.trace("nav: %s: nothing drawn at row %d, the rows read again" % (self._describe(note), y))
             actuator.later(120, self._go, hwnd, step, gen, tries + 1, began, crowd)
             return
+        if drawn is None:
+            devlog.picture("undrawn", left, top, width, 2 * height + 1)
         # Within about 6 px of a note's drawn ends Melodyne's pointer is the
         # length tool, and a click there is an edit (even in the middle of a
         # 10 px note, with Ctrl too; 2026-10-28). A note long enough is

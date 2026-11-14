@@ -43,6 +43,8 @@ To be the first public release, 2.4.0 (planned for 2026-12-05). Pre-releases for
   said as the current one.
 - `Escape` (no note selected) with the Tempo Editor open said "still selected": no bare grid was found to click;
   it is now looked for in the whole notes' part, never in the tempo area.
+- Notes drawn off their row (50 cents or more) or as a thin line, with small pitch rows (the Tempo and Sound
+  Editors open), were "too short to select" even after `Alt+Z`; they are now found.
 
 ## [2.3.x] — 2026-11
 

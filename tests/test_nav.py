@@ -495,5 +495,24 @@ class CutJoin(unittest.TestCase):
         self.assertIsNone(navmodel.joined_note(55184, 56532, before))
 
 
+class DrawnNote(unittest.TestCase):
+    """A thin note line off its row's centre, rows 12 px (2026-11-15)."""
+
+    def capture(self, width, height, line_y, x0, x1):
+        raw = bytearray([0xFA, 0xFA, 0xFA, 255] * (width * height))      # bare grid
+        for x in range(x0, x1 + 1):
+            i = (line_y * width + x) * 4
+            raw[i:i + 3] = bytes([0x7F, 0x15, 0xB1])                     # outline red (BGR)
+        return bytes(raw)
+
+    def test_half_a_row_misses_it(self):
+        raw = self.capture(60, 25, 20, 10, 40)        # 8 px below the centre (y 12)
+        self.assertIsNone(navmodel.drawn_note(raw, 0, 0, 60, 25, 10, 40, 12, 12))
+
+    def test_three_quarters_find_it(self):
+        raw = self.capture(60, 25, 20, 10, 40)
+        self.assertEqual(navmodel.drawn_note(raw, 0, 0, 60, 25, 10, 40, 12, 12 * 1.5), (10, 40, 20))
+
+
 if __name__ == "__main__":
     unittest.main()
