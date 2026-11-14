@@ -1,0 +1,97 @@
+name: Prepare a release
+
+# Actions > Prepare a release > Run workflow. Raises the version in addon/manifest.ini,
+# names the "Unreleased" section of CHANGELOG.md after it (stable releases; a pre-release shows
+# that section as its notes and leaves it), commits, tags and publishes.
+#   bump:    patch 2.4.0 -> 2.4.1, minor -> 2.5.0, major -> 3.0.0,
+#            same: keep the number (the next beta of it, or the stable one after its betas)
+#   channel: stable (the latest release), beta or rc (a pre-release: 2.5.0-beta.1, -beta.2, ...)
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "Which part of the version goes up"
+        type: choice
+        options: [patch, minor, major, same]
+        default: patch
+      channel:
+        description: "Stable release or pre-release"
+        type: choice
+        options: [stable, beta, rc]
+        default: stable
+
+permissions:
+  contents: write
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.bump.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Run the tests
+        run: for t in tests/test_*.py; do python "$t" || exit 1; done
+      - name: New version
+        id: bump
+        env:
+          BUMP: ${{ inputs.bump }}
+          CHANNEL: ${{ inputs.channel }}
+        run: |
+          python - <<'PY'
+          import datetime, os, re
+          path = "addon/manifest.ini"
+          text = open(path, encoding="utf-8").read()
+          old = re.search(r"^version\s*=\s*(\S+)", text, re.M).group(1)
+          base, _, pre = old.partition("-")
+          major, minor, patch = (int(x) for x in base.split("."))
+          bump, channel = os.environ["BUMP"], os.environ["CHANNEL"]
+          if bump == "major":
+              major, minor, patch = major + 1, 0, 0
+          elif bump == "minor":
+              minor, patch = minor + 1, 0
+          elif bump == "patch":
+              patch += 1
+          base = "%d.%d.%d" % (major, minor, patch)
+          if channel == "stable":
+              new = base
+          else:
+              number = 1
+              m = re.match(r"(\w+)\.(\d+)$", pre)
+              if bump == "same" and m and m.group(1) == channel:
+                  number = int(m.group(2)) + 1
+              new = "%s-%s.%d" % (base, channel, number)
+          # (same + stable on a version never released, the first 2.4.0: only tagged)
+          open(path, "w", encoding="utf-8", newline="").write(
+              re.sub(r"^version\s*=\s*\S+", "version = " + new, text, count=1, flags=re.M))
+          log = open("CHANGELOG.md", encoding="utf-8").read()
+          today = datetime.date.today().isoformat()
+          heading = "## [%s] — %s" % (new, today)
+          if channel != "stable":
+              pass        # (a pre-release: its notes are the Unreleased section, kept for the next one)
+          elif re.search(r"^## \[Unreleased\]", log, re.M):
+              log = re.sub(r"^## \[Unreleased\].*$", "## [Unreleased]\n\n" + heading, log, count=1, flags=re.M)
+          elif new != old and not re.search(r"^## \[" + re.escape(new) + r"\]", log, re.M):
+              log = re.sub(r"^## \[", heading + "\n\n- See the commits since the last release.\n\n## [", log,
+                           count=1, flags=re.M)
+          open("CHANGELOG.md", "w", encoding="utf-8", newline="").write(log)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write("tag=v%s\n" % new)
+          print("%s -> %s" % (old, new))
+          PY
+      - name: Commit and tag
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git diff --quiet || git commit -am "Release ${{ steps.bump.outputs.tag }}"
+          git tag "${{ steps.bump.outputs.tag }}"
+          git push origin HEAD "${{ steps.bump.outputs.tag }}"
+
+  publish:
+    needs: prepare
+    uses: ./.github/workflows/release.yml
+    with:
+      tag: ${{ needs.prepare.outputs.tag }}

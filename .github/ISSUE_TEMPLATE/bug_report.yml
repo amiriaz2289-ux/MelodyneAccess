@@ -1,0 +1,29 @@
+name: Bug report
+description: Something in Melodyne Access does not work as the user guide describes.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting. A report file makes a fix much quicker:
+        NVDA menu → Preferences → Settings → Melodyne Access → check **Record a troubleshooting log**,
+        do again what went wrong, then press **Create a report to send** and attach the zip below.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did (the keys you pressed), what you heard, and what you expected.
+      placeholder: "In the Tempo Editor I pressed Alt+Shift+B on bar 12 and heard ..."
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Melodyne Access, NVDA and Melodyne versions (they are also in the report's versions.txt).
+      placeholder: "Melodyne Access 2.4.0, NVDA 2026.3.1, Melodyne 5.4.2.6"
+  - type: textarea
+    id: report
+    attributes:
+      label: Report file
+      description: Drag the MelodyneAccess-report-….zip here.

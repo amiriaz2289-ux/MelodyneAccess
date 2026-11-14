@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Melodyne Access 2.4 — User Guide</title>
+<style>
+  :root {
+    --bg: #fbfaf7;
+    --text: #1d1f23;
+    --muted: #555b66;
+    --accent: #b4461c;
+    --accent-soft: #fbe9df;
+    --line: #e1ddd5;
+    --card: #ffffff;
+    --code-bg: #f1eee8;
+    --ok: #1f7a45;
+    --warn: #9a5a00;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16181c;
+      --text: #e9e7e3;
+      --muted: #a8adb6;
+      --accent: #f08a5d;
+      --accent-soft: #2c211c;
+      --line: #2e3238;
+      --card: #1d2025;
+      --code-bg: #262a30;
+      --ok: #5fcf8f;
+      --warn: #f0b75d;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { font-size: 17px; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+  }
+  a { color: var(--accent); }
+  a:focus, a:hover { text-decoration-thickness: 2px; }
+  .skip {
+    position: absolute; left: -999px; top: 0;
+    background: var(--accent); color: #fff; padding: .5rem 1rem; z-index: 10;
+  }
+  .skip:focus { left: 1rem; top: 1rem; }
+  header.top {
+    background: linear-gradient(135deg, #b4461c 0%, #d96a3b 55%, #e9915f 100%);
+    color: #fff;
+    padding: 3rem 1.25rem 2.5rem;
+  }
+  header.top .inner, main, footer { max-width: 60rem; margin: 0 auto; }
+  header.top h1 { margin: 0 0 .4rem; font-size: 2.3rem; letter-spacing: -.02em; }
+  header.top p { margin: 0; font-size: 1.1rem; opacity: .95; max-width: 44rem; }
+  .badges { margin-top: 1.1rem; display: flex; flex-wrap: wrap; gap: .5rem; padding: 0; list-style: none; }
+  .badges li {
+    background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.35);
+    border-radius: 999px; padding: .2rem .8rem; font-size: .9rem;
+  }
+  main { padding: 1.5rem 1.25rem 3rem; }
+  nav.toc {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 1rem 1.4rem; margin: 0 0 2rem;
+  }
+  nav.toc h2 { margin: 0 0 .4rem; font-size: 1.05rem; border: 0; padding: 0; }
+  nav.toc ol { margin: 0; padding-left: 1.3rem; columns: 2; column-gap: 2rem; }
+  @media (max-width: 40rem) { nav.toc ol { columns: 1; } }
+  h2 {
+    font-size: 1.55rem; margin: 2.6rem 0 .8rem; padding-bottom: .35rem;
+    border-bottom: 2px solid var(--line);
+  }
+  h3 { font-size: 1.18rem; margin: 1.7rem 0 .5rem; }
+  p, li { max-width: 46rem; }
+  kbd {
+    font-family: Consolas, "Cascadia Mono", monospace; font-size: .88em;
+    background: var(--code-bg); border: 1px solid var(--line); border-bottom-width: 2px;
+    border-radius: 5px; padding: .05rem .35rem; white-space: nowrap;
+  }
+  q, .say {
+    font-family: Consolas, "Cascadia Mono", monospace; font-size: .9em;
+    background: var(--accent-soft); border-radius: 5px; padding: .05rem .35rem;
+    quotes: "\201C" "\201D";
+  }
+  table {
+    width: 100%; border-collapse: collapse; margin: .8rem 0 1.4rem;
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+  }
+  caption { text-align: left; font-weight: 600; padding: .2rem 0 .5rem; color: var(--muted); }
+  th, td { text-align: left; vertical-align: top; padding: .6rem .85rem; border-bottom: 1px solid var(--line); }
+  thead th { background: var(--accent-soft); font-size: .92rem; }
+  tbody tr:last-child td, tbody tr:last-child th { border-bottom: 0; }
+  tbody th { font-weight: 600; white-space: nowrap; }
+  .note, .tip, .warn {
+    border-left: 4px solid var(--accent); background: var(--card);
+    border-radius: 0 10px 10px 0; padding: .8rem 1.1rem; margin: 1rem 0;
+  }
+  .tip { border-left-color: var(--ok); }
+  .warn { border-left-color: var(--warn); }
+  .note strong:first-child, .tip strong:first-child, .warn strong:first-child { display: block; margin-bottom: .2rem; }
+  ol.steps { counter-reset: s; list-style: none; padding-left: 0; }
+  ol.steps > li {
+    counter-increment: s; position: relative; padding: .55rem 0 .55rem 2.7rem; max-width: 48rem;
+  }
+  ol.steps > li::before {
+    content: counter(s); position: absolute; left: 0; top: .5rem;
+    width: 1.9rem; height: 1.9rem; border-radius: 50%;
+    background: var(--accent); color: #fff; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; font-size: .95rem;
+  }
+  footer { padding: 1.5rem 1.25rem 3rem; color: var(--muted); font-size: .92rem; border-top: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the guide</a>
+
+<header class="top" role="banner">
+  <div class="inner">
+    <h1>Melodyne Access</h1>
+    <p>Edit vocals in Celemony Melodyne 5 with NVDA: move between notes, hear their pitch and cents,
+       correct pitch and timing, undo and redo — every change announced, and checked against
+       Melodyne's own data.</p>
+    <ul class="badges" aria-label="At a glance">
+      <li>Version 2.4</li>
+      <li>NVDA 2024.1 or later (tested with 2026.3)</li>
+      <li>Melodyne 5 Studio (tested with 5.4.2.6)</li>
+    </ul>
+  </div>
+</header>
+
+<main id="content" role="main">
+
+<nav class="toc" aria-labelledby="toc-title">
+  <h2 id="toc-title">Contents</h2>
+  <ol>
+    <li><a href="#new">What is new in 2.4</a></li>
+    <li><a href="#start">Getting started</a></li>
+    <li><a href="#setup">What the add-on sets up in Melodyne</a></li>
+    <li><a href="#notes">Moving between notes</a></li>
+    <li><a href="#select">Selecting notes</a></li>
+    <li><a href="#edit">Editing pitch, cents and timing</a></li>
+    <li><a href="#pick">Smart selection</a></li>
+    <li><a href="#cut">Cutting and joining notes</a></li>
+    <li><a href="#params">Loudness and formants of notes</a></li>
+    <li><a href="#macros">The macros</a></li>
+    <li><a href="#undo">Undo and redo</a></li>
+    <li><a href="#zoom">Zoom</a></li>
+    <li><a href="#play">Playback and the playhead</a></li>
+    <li><a href="#panels">Menus, panels and note sync</a></li>
+    <li><a href="#monitor">Hearing notes while editing</a></li>
+    <li><a href="#mastervol">Master Volume</a></li>
+    <li><a href="#soundeditor">Sound Editor (Melodyne studio)</a></li>
+    <li><a href="#tempo">Tempo</a></li>
+    <li><a href="#metronome">Metronome</a></li>
+    <li><a href="#settings">Settings</a></li>
+    <li><a href="#speech">Understanding what you hear</a></li>
+    <li><a href="#trouble">Troubleshooting</a></li>
+    <li><a href="#logs">Sending a report</a></li>
+    <li><a href="#about">About, credits and contact</a></li>
+  </ol>
+</nav>
+
+<section aria-labelledby="new">
+<h2 id="new">What is new in 2.4</h2>
+<ul>
+  <li><strong>Tempo, from the keyboard:</strong> hear the tempo at the playhead and of the whole song
+      (<kbd>Alt+Shift+P</kbd>, <kbd>Alt+Shift+T</kbd>); open the Tempo Editor from Tempo options; select a stretch of
+      bars (<kbd>Alt+Shift+S</kbd>, <kbd>Alt+Shift+E</kbd>) and give it a tempo or a tempo command; all of it undoable.</li>
+  <li><strong>Time signatures in the middle of a song</strong> (<kbd>Alt+Shift+B</kbd>): Melodyne's field as a real
+      edit box, the result read back from Melodyne's data.</li>
+  <li><strong>Tempo regions in Assign Tempo</strong> (<kbd>Alt+Shift+R</kbd>): double or halve a region's tempo, add or
+      remove region boundaries.</li>
+  <li><strong>Moving by notes with the Tempo Editor open</strong>, in both modes, on any screen size.</li>
+  <li><strong>Safer undo:</strong> <kbd>Ctrl+Z</kbd> and Edit › Undo never reach Melodyne's import of the file (which
+      would take the notes away); your edits are remembered when the add-on is reloaded.</li>
+  <li><strong>Sound Editor, metronome and audio settings</strong> made accessible (see their sections).</li>
+  <li><strong>A troubleshooting log you switch on in the settings</strong>, kept small and private, and a
+      <em>Create a report</em> button that puts everything a fix needs into one file.</li>
+</ul>
+<details>
+<summary>What was new in 2.3</summary>
+<ul>
+  <li><strong>Smart selection:</strong> the same note, every octave, fifths, the same beat, all following notes, invert, the last selection, between the locators, hidden notes. Also notes chosen one by one, apart from each other.</li>
+  <li><strong>Cutting and joining notes,</strong> checked against Melodyne's MIDI data. If Melodyne changes a note without cutting it, the add-on undoes that and says so.</li>
+  <li><strong>Loudness and formants of notes</strong> by the keys that move their pitch.</li>
+  <li><strong>The macros Quantize Time and Note Leveling</strong> as dialogs. On their sliders, hold an arrow key to keep changing the value; you hear where it ends when you let go.</li>
+  <li><strong>Fixed:</strong> with a Persian keyboard layout an automatic undo was not sent. In a wide zoom, an arrow key could say a very short note while Melodyne chose another note of the same name. A press with no note selected no longer counts as an undo step. After <q>too short to select</q> nothing stays selected, so Delete cannot take another note, and <kbd>Alt+Z</kbd> then selects the note for you. Keys pressed quickly one after another no longer run at once: they could make Melodyne crash. An edit key pressed right after an arrow now goes to the note you just heard, not the one before it. Scattered notes stay selected through a zoom.</li>
+</ul>
+</details>
+</section>
+
+<section aria-labelledby="start">
+<h2 id="start">Getting started</h2>
+<ol class="steps">
+  <li>Install <strong>melodyneAccess-2.3.x.nvda-addon</strong>: open the file, choose <em>Yes</em>, and restart NVDA when asked.</li>
+  <li><strong>Close Melodyne once and open it again.</strong> While Melodyne is closed the add-on puts in the
+      shortcuts and settings it needs (see <a href="#setup">What the add-on sets up in Melodyne</a>). If Melodyne was open, it says
+      <q>close Melodyne once and open it again</q>.</li>
+  <li>Open a song in Melodyne and wait a moment while Melodyne finds its notes.</li>
+  <li>Press <kbd>Alt+M</kbd> to sync the notes, for example <q>526 notes synced</q>. After that the add-on
+      keeps them in sync by itself.</li>
+  <li>Use <kbd>Right Arrow</kbd> and <kbd>Left Arrow</kbd> to go from note to note.</li>
+</ol>
+<div class="tip"><strong>Tip</strong>
+  Keep Num Lock on. With Num Lock off, the number pad's period is Delete and removes the selected note.</div>
+</section>
+
+<section aria-labelledby="setup">
+<h2 id="setup">What the add-on sets up in Melodyne</h2>
+<p>The add-on reads Melodyne's screen and uses Melodyne's own keyboard shortcuts. To work the same on every
+   computer it prepares Melodyne the way it was tested. Before the first change it keeps a copy of
+   Melodyne's settings next to the original
+   (<code>com.celemony.melodyne.plist.before-melodyne-access</code>).</p>
+<table>
+  <caption>Melodyne settings put in by the add-on</caption>
+  <thead><tr><th scope="col">Setting</th><th scope="col">Value</th><th scope="col">When</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Keyboard shortcuts</th><td>Ctrl+Shift+arrows for fine moves (cents, nudges); Ctrl+Alt+arrows for zoom</td><td>Once, only over Melodyne's factory shortcuts. Your own shortcut set is never changed.</td></tr>
+    <tr><th scope="row">Export</th><td>One file for all tracks (MIDI)</td><td>Once</td></tr>
+    <tr><th scope="row">Note separations</th><td>Shown</td><td>Once</td></tr>
+    <tr><th scope="row">Inspector and Sound Editor</th><td>Shown</td><td>Each time Melodyne starts or a project is opened. If you close them while working, they stay closed until then.</td></tr>
+    <tr><th scope="row">Monitor When Editing Blobs</th><td>On</td><td>Each time Melodyne comes to the front (switch it with <kbd>Alt+Shift+A</kbd>)</td></tr>
+  </tbody>
+</table>
+<p>If you use shortcuts of your own, the add-on tells you which keys it needs:
+   Nudge Up and Down on <kbd>Ctrl+Shift+Up</kbd> and <kbd>Ctrl+Shift+Down</kbd>,
+   Zoom In and Out Horizontally on <kbd>Ctrl+Alt+Right</kbd> and <kbd>Ctrl+Alt+Left</kbd>.</p>
+<p>NVDA's own magnifier cannot be used with this add-on (it enlarges what the add-on reads from the screen),
+   so the add-on turns it off while Melodyne is in front.</p>
+</section>
+
+<section aria-labelledby="notes">
+<h2 id="notes">Moving between notes</h2>
+<p>These keys work in Melodyne's work area (the Note Editor). Each note is said with its name, cents and
+   place: <q>G 3, -38 cents, bar 1 beat 5</q>.</p>
+<table>
+  <caption>Note navigation</caption>
+  <thead><tr><th scope="col">Key</th><th scope="col">Action</th></tr></thead>
+  <tbody>
+    <tr><th scope="row"><kbd>Right Arrow</kbd> / <kbd>Left Arrow</kbd></th><td>Next / previous note in time</td></tr>
+    <tr><th scope="row"><kbd>Up Arrow</kbd> / <kbd>Down Arrow</kbd></th><td>The note above / below at that point</td></tr>
+    <tr><th scope="row"><kbd>Home</kbd> / <kbd>End</kbd></th><td>First / last note of the song</td></tr>
+    <tr><th scope="row"><kbd>Alt+S</kbd></th><td>Say what is selected, without moving</td></tr>
+  </tbody>
+</table>
+<p>The first arrow starts at the note next to the playhead, and again after the playhead moves
+   (playback, <kbd>Alt+Arrows</kbd>).</p>
+<p>With <em>Hear notes when editing</em> on, you also hear each note you move to: the add-on holds the
+   click on the note for a moment, as long as the note (a quarter to about half a second), because
+   Melodyne plays a note while the mouse button is held on it. The next key ends it at once, so moving on
+   quickly is not slowed down. Melodyne sounds only the point clicked, frozen, not the whole note, so the
+   add-on clicks the note's loudest (thickest) part; the whole note is heard when you edit it. Notes 15 px
+   wide or more are clicked; a shorter one is chosen with a box and is silent - choose a tone in the settings, or press <kbd>Alt+Z</kbd>. That setting, <em>A tone of the note's pitch when the arrows come to a note</em>, is Off, Only for notes Melodyne does not sound (with note monitoring off, <kbd>Alt+Shift+A</kbd>, that is every note), or For every note.</p>
+<p>For vocals use Melodyne's Melodic algorithm: the add-on sets <em>Algorithm, Set Default</em> to Melodic
+   once. A file already detected with Polyphonic Sustain (many overlapping notes; <kbd>Alt+J</kbd> joins
+   nothing) is changed in the Algorithm menu: the <q>Change Algorithm</q> window asks, <em>Redetect</em>
+   detects anew (the edits of that file are lost), <em>Cancel</em> keeps it. Then save the project.</p>
+</section>
+
+<section aria-labelledby="select">
+<h2 id="select">Selecting notes</h2>
+<p>Selection works like a Windows list.</p>
+<table>
+  <caption>Selection</caption>
+  <thead><tr><th scope="col">Key</th><th scope="col">Action</th><th scope="col">You hear</th></tr></thead>
+  <tbody>
+    <tr><th scope="row"><kbd>Right</kbd> / <kbd>Left</kbd></th><td>Select only that note</td><td><q>F 4, -24 cents, bar 2 beat 2</q></td></tr>
+    <tr><th scope="row"><kbd>Shift+Right</kbd> / <kbd>Shift+Left</kbd></th><td>Extend the selection (the current note and the next)</td><td><q>E flat 4, bar 6 beat 4, selected, 2 notes</q></td></tr>
+    <tr><th scope="row">Shift the other way</th><td>Take notes back out</td><td><q>unselected A 4, 1 note</q></td></tr>
+    <tr><th scope="row"><kbd>Shift+Up</kbd> / <kbd>Shift+Down</kbd></th><td>Add the note above / below</td><td></td></tr>
+    <tr><th scope="row"><kbd>Ctrl+A</kbd></th><td>All notes</td><td><q>all notes selected, 526</q></td></tr>
+    <tr><th scope="row"><kbd>Escape</kbd></th><td>No note selected</td><td><q>no notes selected</q></td></tr>
+  </tbody>
+</table>
+</section>
+
+<section aria-labelledby="edit">
+<h2 id="edit">Editing pitch, cents and timing</h2>
+<p>Edits are made by Melodyne itself. Whenever it can, the add-on checks the result with a quiet MIDI
+   export from Melodyne and says what really happened — <q>nothing moved</q> is only said when Melodyne's
+   own data shows nothing moved.</p>
+<table>
+  <caption>Editing keys</caption>
+  <thead><tr><th scope="col">Key</th><th scope="col">One note</th><th scope="col">Several notes</th></tr></thead>
+  <tbody>
+    <tr><th scope="row"><kbd>Ctrl+Up</kbd> / <kbd>Ctrl+Down</kbd></th>
+        <td>A semitone up / down; its new name: <q>A 3, +37 cents</q></td>
+        <td>Each press at once: <q>4 notes, up a semitone</q>. When you stop, the checked total:
+            <q>B flat 4, down 11 semitones, and 3 more notes</q></td></tr>
+    <tr><th scope="row"><kbd>Ctrl+Shift+Up</kbd> / <kbd>Ctrl+Shift+Down</kbd></th>
+        <td>Cents up / down; the new value: <q>F sharp 3, -41 cents</q></td>
+        <td><q>F sharp 3 and 1 more note, nudged up</q> (select one note to hear its value)</td></tr>
+    <tr><th scope="row"><kbd>Ctrl+Right</kbd> / <kbd>Ctrl+Left</kbd></th>
+        <td colspan="2">Melodyne's Move Right / Left (one step of the Time Grid): <q>G 3, later 120 ms, now bar 1 beat 5</q> or <q>nothing moved</q></td></tr>
+    <tr><th scope="row"><kbd>Ctrl+Shift+Right</kbd> / <kbd>Ctrl+Shift+Left</kbd></th>
+        <td colspan="2">A fine nudge in time: <q>A flat 3, later 1 ms, now bar 1 beat 3</q></td></tr>
+    <tr><th scope="row">Each press</th>
+        <td colspan="2">At once, as soon as the notes move on the screen: <q>C 4, later</q>, <q>18 notes, earlier</q></td></tr>
+    <tr><th scope="row">When you stop</th>
+        <td colspan="2">Checked with Melodyne's MIDI data, the total: <q>C sharp 4, earlier 500 ms, now bar 9 beat 3</q> (this needs the keys to rest for a moment, Ctrl let go too)</td></tr>
+    <tr><th scope="row"><kbd>Delete</kbd></th><td colspan="2">Delete the selected notes: <q>deleted, D 3</q></td></tr>
+    <tr><th scope="row"><kbd>P</kbd></th><td colspan="2">Melodyne's Correct Pitch macro</td></tr>
+  </tbody>
+</table>
+<h3>Cents: tapping and holding</h3>
+<ul>
+  <li><strong>Tap</strong> the key, fast or slowly: every press is read.</li>
+  <li><strong>Hold</strong> the key: the value moves at a steady pace (it does not speed up), and only the
+      last value is read once you let go.</li>
+</ul>
+<div class="warn"><strong>Time Grid</strong>
+  Keep Melodyne's Time Grid on (Options › Time Grid › Active). With it off, Ctrl+Right can push a note
+  into the next one and Melodyne joins them; the add-on then says <q>1 note fewer: joined with the next,
+  Ctrl+Z undoes</q>.</div>
+<p>A move in time is always checked against Melodyne's MIDI data, also when the add-on does not know
+   which note is selected (for example a very short note Melodyne's own arrow selected): then the whole
+   song is compared before and after, and you hear the note that moved, <q>nothing moved</q>, or — only if
+   the check could not be made — <q>moved later, not checked</q>. Melodyne may change a note's length a
+   little when it moves it; the note is still found.</p>
+</section>
+
+<section aria-labelledby="pick">
+<h2 id="pick">Smart selection</h2>
+<table>
+  <caption>Choosing notes by what they are</caption>
+  <thead><tr><th scope="col">Key</th><th scope="col">Chooses</th><th scope="col">You hear</th></tr></thead>
+  <tbody>
+    <tr><th scope="row"><kbd>Alt+N</kbd></th><td>The same note all through the song</td><td><q>all C 4, 198 notes selected</q></td></tr>
+    <tr><th scope="row"><kbd>Alt+Shift+N</kbd></th><td>The same note in every octave</td><td><q>all C in every octave, 257 notes selected</q></td></tr>
+    <tr><th scope="row"><kbd>Alt+Shift+F</kbd></th><td>The note and the notes a fifth above and below, in every octave</td><td><q>C and its fifths G and F in every octave, 322 notes selected</q></td></tr>
+    <tr><th scope="row"><kbd>Shift+P</kbd></th><td>Notes near the same beat in all bars. Melodyne decides how near, so no number is said</td><td><q>notes near beat 1 in all bars selected</q></td></tr>
+    <tr><th scope="row"><kbd>Shift+F</kbd></th><td>The note and all notes after it</td><td><q>D 4 and all notes after it, 962 notes selected</q></td></tr>
+    <tr><th scope="row"><kbd>I</kbd></th><td>All the other notes</td><td><q>selection inverted, 996 notes selected</q></td></tr>
+    <tr><th scope="row"><kbd>Alt+L</kbd></th><td>The selection before this one</td><td><q>last selection restored, B 2, -36 cents</q></td></tr>
+    <tr><th scope="row"><kbd>Alt+B</kbd></th><td>The notes between the locators. By default the locators span the whole song</td><td><q>notes between the locators, several notes selected, or none</q></td></tr>
+    <tr><th scope="row"><kbd>Shift+H</kbd></th><td>The next note hidden under another</td><td><q>hidden notes, C 4, +14 cents</q></td></tr>
+  </tbody>
+</table>
+<p>With several notes selected, what each would choose is chosen together. These commands are not undo steps.
+   The same commands in Melodyne's Edit menu, under Select Special, are followed in the same way.</p>
+<table>
+  <caption>Choosing notes one by one, also apart from each other</caption>
+  <thead><tr><th scope="col">Key</th><th scope="col">Action</th><th scope="col">You hear</th></tr></thead>
+  <tbody>
+    <tr><th scope="row"><kbd>Alt+Shift+Right</kbd> / <kbd>Alt+Shift+Left</kbd></th><td>Walk to the next or previous note; nothing is selected or let go of</td><td><q>D 4, bar 13 beat 2</q>, with <q>selected</q> if it is</td></tr>
+    <tr><th scope="row"><kbd>Alt+Shift+Enter</kbd></th><td>Add the note you walked to, or take it off (Main Tool only). You can keep Alt and Shift down, walk on and press it on more notes: each is marked, and they are done one by one when you let go. Pressed again on a marked note, it is no longer marked.</td><td><q>D 4 marked</q>, then <q>D 4 added, bar 13 beat 2, 2 notes selected</q> or <q>D 4 taken off, ...</q></td></tr>
+  </tbody>
+</table>
+<p>After any of these, <kbd>Shift+Right</kbd> and <kbd>Shift+Left</kbd> add a range to what is chosen, and a plain arrow
+   chooses just the next note. Every edit key then works on all the chosen notes.</p>
+<p>A note too narrow to click is still added, with a selection box, when there is room around it. If not, you hear
+   <q>too short to select at this zoom</q>. A note too narrow to click is taken off by letting go of all the chosen notes
+   and choosing the others again, up to 40 of them: a note that cannot be chosen again at this zoom is said, as in
+   <q>B flat 3 taken off, bar 14 beat 2, 2 notes selected, 1 too short at this zoom</q>. Press <kbd>Alt+Z</kbd> first to keep it.</p>
+<p>A zoom lets go of the chosen notes for a moment and chooses them again: you hear <q>choosing them again</q>, then
+   <q>3 notes selected again</q>, with how many were too short at the new zoom. It takes about half a second a note; any
+   arrow or edit key stops it, and you hear how many are selected by then. Over 40 notes, or a selection the add-on cannot
+   list (such as <kbd>Shift+P</kbd>), are not chosen again, and you hear <q>the selected notes were let go of</q>.</p>
+</section>
+
+<section aria-labelledby="cut">
+<h2 id="cut">Cutting and joining notes</h2>
+<table>
+  <caption>Cut and join</caption>
+  <thead><tr><th scope="col">Key</th><th scope="col">Action</th><th scope="col">You hear</th></tr></thead>
+  <tbody>
+    <tr><th scope="row"><kbd>Alt+X</kbd></th><td>Cut the selected note in two: at the playhead if the playhead is inside the note, otherwise in its middle. Press again on a part to cut finer.</td><td><q>cutting D 4</q>, then <q>D 4 cut at the playhead, bar 12 beat 3, 208 ms and 376 ms</q> or <q>D 4 cut in the middle, bar 12 beat 3, ...</q></td></tr>
+    <tr><th scope="row"><kbd>Alt+J</kbd></th><td>Join the selected note to the note starting right where it ends, or up to 50 ms after it (Melodyne joins only notes that meet; with more silence between them you hear how much). Notes are joined with the Melodic algorithm; with another one you are told so.</td><td><q>joining C 4</q>, then <q>C 4 joined with B flat 3, 689 ms</q></td></tr>
+  </tbody>
+</table>
+<p>Both are checked with Melodyne's MIDI data; if anything else changed, the add-on undoes it and says so. One
+   <kbd>Ctrl+Z</kbd> takes a cut or a join back. Select one note first, and stop playback. If the note is too
+   narrow on screen you hear so: press <kbd>Alt+Z</kbd>.</p>
+<p>A part that is only a sibilant (an s sound or a breath, hatched in Melodyne) is no note in Melodyne's MIDI data. The cut
+   is made, and you hear <q>one part is a sibilant, the arrows skip it</q> at the end: the arrow keys do not stop on that
+   part. <kbd>Ctrl+Z</kbd> takes the cut back as usual.</p>
+<p>When two notes of different pitches are joined, Melodyne works out the pitch of the whole note anew, between
+   the two. The joined note is then selected and read, so you hear its real pitch.</p>
+</section>
+
+<section aria-labelledby="params">
+<h2 id="params">Loudness and formants of notes</h2>
+<table>
+  <caption>The note's other values</caption>
+  <thead><tr><th scope="col">Key</th><th scope="col">Tool</th><th scope="col"><kbd>Ctrl+Up</kbd> / <kbd>Ctrl+Down</kbd></th><th scope="col"><kbd>Ctrl+Shift+Up</kbd> / <kbd>Ctrl+Shift+Down</kbd></th></tr></thead>
+  <tbody>
+    <tr><th scope="row"><kbd>Alt+4</kbd></th><td>Amplitude Tool</td><td>1 dB</td><td>0.1 dB</td></tr>
+    <tr><th scope="row"><kbd>Alt+3</kbd></th><td>Formant Tool</td><td>100 cents</td><td>1 cent</td></tr>
+    <tr><th scope="row"><kbd>Alt+1</kbd></th><td>Main Tool: pitch and timing, as usual</td><td>a semitone</td><td>cents</td></tr>
+  </tbody>
+</table>
+<p>With one note selected you hear the new value: <q>+1.20 dB</q>, <q>+101 cents</q>. With several, which way they
+   went: <q>3 notes, louder</q>. The arrows still go from note to note and also say the value:
+   <q>C 4, bar 13 beat 2, 0 cents</q>. <kbd>Ctrl+Z</kbd> takes a run of presses back as one:
+   <q>undo, 3 steps of amplitude, 0.00 dB</q>. Moves in time need the Main Tool: press <kbd>Alt+1</kbd>.</p>
+</section>
+
+<section aria-labelledby="macros">
+<h2 id="macros">The macros</h2>
+<p><kbd>P</kbd> Correct Pitch, <kbd>Q</kbd> Quantize Time, <kbd>N</kbd> Note Leveling. Each opens as a dialog and says what
+   it will act on: <q>on 3 selected notes</q>, or <q>on all notes, none is selected</q>. Melodyne changes the notes as you
+   move a slider; Cancel (<kbd>Escape</kbd>) brings everything back.</p>
+<ul>
+  <li><strong>Sliders:</strong> the arrows one percent; hold one and the value keeps changing, and you hear where it ends when you let go. Page Up and Page Down ten, Home and End the two ends; or type a number and press Enter.</li>
+  <li><strong>Correct Pitch:</strong> Pitch Center and Pitch Drift, then two check boxes. Melodyne leaves the notes you
+      have already tuned by hand as they are; when there are such notes, the dialog says so as it opens. To correct them
+      too, check <em>Include notes edited manually</em> (<kbd>Tab</kbd> to it, <kbd>Space</kbd>). When the selected
+      notes were corrected with different values before, a slider is said as a range: <q>0 to 80 %, the notes differ</q>.</li>
+  <li><strong>Quantize Time:</strong> the target as radio buttons (1/4 to 1/32 triplet, Auto; the arrows go round them and choose), and Intensity. After OK: <q>Quantize Time: 3 notes moved</q>.</li>
+  <li><strong>Note Leveling:</strong> <q>Make quiet notes louder</q> and <q>Make loud notes quieter</q>. It levels notes against each other, so it needs two or more notes, or none selected for all. After OK: <q>Note Leveling: 12 notes changed</q>.</li>
+</ul>
+</section>
+
+<section aria-labelledby="undo">
+<h2 id="undo">Undo and redo</h2>
+<table>
+  <caption>Undo</caption>
+  <thead><tr><th scope="col">Key</th><th scope="col">Action</th></tr></thead>
+  <tbody>
+    <tr><th scope="row"><kbd>Ctrl+Z</kbd></th><td>Undo</td></tr>
+    <tr><th scope="row"><kbd>Ctrl+Shift+Z</kbd></th><td>Redo</td></tr>
+  </tbody>
+</table>
+<p>A run of <kbd>Ctrl+Up</kbd> / <kbd>Ctrl+Down</kbd> presses goes back with <strong>one</strong>
+   <kbd>Ctrl+Z</kbd>: <q>undo, 32 notes, down 5 semitones</q>. Afterwards the add-on checks Melodyne's data;
+   if a step was dropped by Melodyne it sends it again, otherwise it says what came back, for example
+   <q>A flat 3, earlier 1 ms, now bar 1 beat 3</q> for a move in time, or <q>A flat 3 back, bar 1 beat 3</q>
+   for a deleted note that came back.
+   When nothing is left: <q>nothing to undo</q>.</p>
+<p>Melodyne's first undo steps are the import of the file itself: undone, the notes are gone, the
+   Time Grid goes to Seconds and the project counts as unchanged. So when the add-on knows of no edit of
+   yours, <kbd>Ctrl+Z</kbd> and Edit menu, Undo are both refused: <q>no edit of yours to undo</q>. Your
+   edits are still known after the add-on is reloaded (NVDA+Ctrl+F3), as long as Melodyne stays open.
+   If the notes were lost this way: Ctrl+Shift+Z (Redo) until they are back, then set Options, Time Grid
+   to a note value again.</p>
+<p>When another file or project comes in - File › New, Open, Open Recent, Close, Revert to Version Last Saved,
+   Import Audio, Import Tempo, or their shortcuts <kbd>Ctrl+N</kbd>, <kbd>Ctrl+O</kbd>, <kbd>Ctrl+Shift+O</kbd>,
+   <kbd>Ctrl+W</kbd>, <kbd>Ctrl+Shift+I</kbd> - the edits made before are forgotten: Melodyne's newest undo step is then
+   that file's import, and <kbd>Ctrl+Z</kbd> must not reach it. A tempo command (Edit › Tempo) counts as an edit of yours
+   only if the tempo map really changed.</p>
+</section>
+
+<section aria-labelledby="zoom">
+<h2 id="zoom">Zoom</h2>
+<table>
+  <caption>Zoom keys</caption>
+  <thead><tr><th scope="col">Key</th><th scope="col">Action</th><th scope="col">You hear</th></tr></thead>
+  <tbody>
+    <tr><th scope="row"><kbd>Alt+Z</kbd></th><td>Zoom in until the note said <q>too short to select at this zoom</q> can be selected</td><td><q>zoomed in, 2 bars in view, B flat 3 can be selected</q></td></tr>
+    <tr><th scope="row"><kbd>Alt+Shift+Z</kbd></th><td>One step out. Pressed several times quickly, each press is one more step, and the result is said once at the end.</td><td><q>zoomed out, 8 bars in view</q></td></tr>
+  </tbody>
+</table>
+<p>For safety the selection is let go of before zooming, so no note can be moved by a zoom key.
+   The zoom starts when you let go of Alt, Shift and Ctrl, so you can hold Alt+Shift and press Z several times.
+   To get back to a normal view press <kbd>Alt+Shift+Z</kbd> a few times, until about 8 to 13 bars are in view.</p>
+<p>If the note you last heard can already be selected, <kbd>Alt+Z</kbd> does not zoom further: it only tells you how many bars are in view.
+   If Melodyne's view does not change, you hear <q>zoom unchanged, 16 bars in view</q> instead of <q>zoomed in</q>.</p>
+</section>
+
+<section aria-labelledby="play">
+<h2 id="play">Playback and the playhead</h2>
+<table>
+  <caption>Playback</caption>
+  <thead><tr><th scope="col">Key</th><th scope="col">Action</th></tr></thead>
+  <tbody>
+    <tr><th scope="row"><kbd>Space</kbd></th><td>Play / pause: <q>Playing</q>, <q>Paused, 9.3.3</q></td></tr>
+    <tr><th scope="row">Number pad <kbd>0</kbd></th><td>Stop</td></tr>
+    <tr><th scope="row">Number pad <kbd>*</kbd></th><td>Record: <q>Recording</q>, or why nothing happened</td></tr>
+    <tr><th scope="row"><kbd>Alt+Right</kbd> / <kbd>Alt+Left</kbd></th><td>Playhead on / back one step: <q>bar 10 beat 1, 0:26, 5:38 left</q> (works while playing)</td></tr>
+    <tr><th scope="row"><kbd>Alt+Up</kbd> / <kbd>Alt+Down</kbd></th><td>Choose the step: 1, 2, 5, 10, 15, 30 or 60 seconds (or bars, in the settings). If the notes have not been read yet, the first <kbd>Alt+Left</kbd> or <kbd>Alt+Right</kbd> reads them: you hear <q>reading the notes first</q>, then the move.</td></tr>
+    <tr><th scope="row"><kbd>Alt+Home</kbd> / <kbd>Alt+End</kbd></th><td>Start / end of the song</td></tr>
+    <tr><th scope="row"><kbd>Alt+P</kbd></th><td>Where the playhead is, the time gone and the time left</td></tr>
+  </tbody>
+</table>
+<p>Recording: switch Record Enable on for a track (Tracks panel or Inspector), then press Record or number pad <kbd>*</kbd>.
+   Recording needs an audio device with inputs: DirectX has none, so choose an ASIO device (for example Realtek ASIO) in Preferences, Audio,
+   and a Default input. Inputs are named by the driver's channel numbers (<q>1-2</q> is the first stereo pair), not <q>microphone</q>.
+   A track input shown with <q>!</q> is said <q>marked !</q>: it is not available with the current audio device.
+   With Realtek ASIO the add-on sets Melodyne's sample rate to the one Windows plays at (usually 48 kHz) whenever Melodyne is closed:
+   at another rate this driver often plays nothing. Note monitoring (hearing a note while you edit it) is kept on.</p>
+<p>If Melodyne's Position display cannot be read (it happened right after opening a file, before it was
+   played once), <kbd>Alt+P</kbd> reads the place from the playhead's line on the Note Editor's ruler instead,
+   when the playhead is in view.</p>
+</section>
+
+<section aria-labelledby="panels">
+<h2 id="panels">Menus, panels and note sync</h2>
+<table>
+  <caption>General keys</caption>
+  <thead><tr><th scope="col">Key</th><th scope="col">Action</th></tr></thead>
+  <tbody>
+    <tr><th scope="row"><kbd>Alt</kbd>, <kbd>F10</kbd> or <kbd>Alt+letter</kbd></th><td>Melodyne's menu bar, as a normal Windows menu</td></tr>
+    <tr><th scope="row"><kbd>F6</kbd> / <kbd>Shift+F6</kbd></th><td>Move between panels (Transport, Tracks, Note Editor tools, Inspector)</td></tr>
+    <tr><th scope="row"><kbd>Tab</kbd>, <kbd>Space</kbd>, <kbd>Enter</kbd>, <kbd>Escape</kbd></th><td>Inside panels and dialogs as in any Windows program; Escape returns to the work area</td></tr>
+    <tr><th scope="row"><kbd>Alt+M</kbd></th><td>Sync the notes now</td></tr>
+    <tr><th scope="row"><kbd>Alt+Shift+M</kbd></th><td>Automatic note sync on / off</td></tr>
+  </tbody>
+</table>
+<p><strong>About note sync.</strong> The add-on reads the notes from Melodyne's own MIDI export. Right after a song
+   is opened Melodyne may still be finding its notes; the add-on then says
+   <q>Melodyne is still finding the notes: the sync waits for it</q> and syncs again by itself until
+   Melodyne is done (until the number of notes stays the same several times running). A key pressed during an export is never lost: the export stops and the key is carried out.</p>
+</section>
+
+<section aria-labelledby="monitor">
+<h2 id="monitor">Hearing notes while editing</h2>
+<p>Melodyne can play a note while you edit it (<em>Monitor When Editing Blobs</em>). The add-on keeps it on.</p>
+<ul>
+  <li><kbd>Alt+Shift+A</kbd> switches it on or off: <q>note monitoring on</q> / <q>note monitoring off</q>.</li>
+  <li>Melodyne's own key for it, <kbd>A</kbd> alone, is blocked in the work area so it cannot be switched off by
+      accident: <q>A is blocked: Alt+Shift+A switches note monitoring</q> (you can allow it in the settings).</li>
+</ul>
+</section>
+
+<section aria-labelledby="mastervol">
+<h2 id="mastervol">Master Volume</h2>
+<ul>
+  <li>The level of Melodyne's main output (Preferences › Audio › Master output). In the Transport panel (<kbd>F6</kbd>) the
+      <em>Master Volume</em> slider comes before Record: <kbd>Up</kbd> / <kbd>Down</kbd> a step (about 1 dB),
+      <kbd>Page Up</kbd> / <kbd>Page Down</kbd> five steps, <kbd>Home</kbd> the loudest (+12 dB), <kbd>End</kbd> off,
+      <kbd>0</kbd> back to 0 dB. The value is Melodyne's own, read from its tool tip.</li>
+  <li>From anywhere in the main window: <kbd>Alt+Shift+Up</kbd> / <kbd>Alt+Shift+Down</kbd> (<q>Master -1 dB</q>).</li>
+</ul>
+</section>
+
+<section aria-labelledby="soundeditor">
+<h2 id="soundeditor">Sound Editor (Melodyne studio)</h2>
+<ul>
+  <li>With the Sound Editor shown (Options › Show Sound Editor), <kbd>F6</kbd> reaches its panel after the Note Editor tools:
+      the tabs Lo, Harmonics, Hi, EQ and Synth (<kbd>Space</kbd> chooses one; its sliders then replace the others),
+      Emphasis, Dynamics, Gain, Bypass (<kbd>Space</kbd>: the sound unedited, to compare), the Sound Editor's menu,
+      the working area's menu, and the sliders of the tab: Brilliance, Contour, Odd/Even (Tonality on EQ), Comb;
+      on Synth, Magnitudes and Phases.</li>
+  <li>On a slider: <kbd>Up</kbd> / <kbd>Down</kbd> a step, <kbd>Page Up</kbd> / <kbd>Page Down</kbd> five,
+      <kbd>Home</kbd> / <kbd>End</kbd> the ends; the value is Melodyne's own (<q>+13 %</q>, <q>+0.2 dB</q>).
+      A step is the smallest move Melodyne takes on that slider (about 13 % on Emphasis).
+      <kbd>0</kbd> puts the slider back to its neutral place (Melodyne's own Ctrl+click on it).</li>
+  <li>On Harmonics, Lo and Hi, <em>Harmonics bars</em> (on EQ, <em>EQ bands</em>) is one slider for all the bars:
+      <kbd>Left</kbd> / <kbd>Right</kbd> choose a bar (<q>harmonic 3</q>; the first, <q>below the fundamental</q>; on EQ the band's note, <q>C# 2</q>),
+      <kbd>Home</kbd> / <kbd>End</kbd> the first and last bar, <kbd>Up</kbd> / <kbd>Down</kbd> change its level
+      (about 1.4 dB a step; the value is Melodyne's, relative to the bar's original level),
+      <kbd>0</kbd> puts the bar back to its original level. If another window lies over the bars, this is said
+      instead of a wrong number.</li>
+  <li>On any Sound Editor slider, the bars and the formants: <kbd>Shift+Up</kbd> / <kbd>Shift+Down</kbd> a fine step
+      (Melodyne's own fine steps, dragged with Alt).</li>
+  <li>Choosing several bars, on <em>Harmonics bars</em> (and EQ bands): <kbd>Space</kbd> adds or takes away the bar,
+      <kbd>Shift+Space</kbd> chooses all its octaves, <kbd>Backspace</kbd> chooses none. While bars are chosen,
+      moving between bars says <q>chosen</q> for them (nothing is pressed), and <kbd>Up</kbd> / <kbd>Down</kbd> and
+      <kbd>0</kbd> act on all the chosen bars together.</li>
+  <li><em>Harmonics formants</em> (and Lo, Hi, EQ): <kbd>Up</kbd> / <kbd>Down</kbd> shift the formants by about a semitone
+      (Melodyne's value, <q>+94 ct</q>), <kbd>Page Up</kbd> / <kbd>Page Down</kbd> five times that, <kbd>0</kbd> puts them back.
+      They move for the chosen bars, or for all of them when none is chosen.</li>
+  <li>On an envelope, <kbd>Ctrl+Page Up</kbd> / <kbd>Ctrl+Page Down</kbd> zoom its time ruler in or out; how much time it
+      shows is said.</li>
+  <li>Next to Comb, its two buttons, <em>Comb left</em> and <em>Comb right</em>: <kbd>Space</kbd> presses one, then what both show is said
+      (on Harmonics, Lo and Hi they shift the comb; on EQ the left one names the tonic).</li>
+  <li>On Synth, the check boxes <em>Spectrum envelope</em>, <em>Formant envelope</em> and <em>Amplitude envelope</em>
+      switch each envelope on and off (<kbd>Space</kbd>).</li>
+  <li>Sound Editor changes have no undo step in Melodyne: put a slider back with <kbd>0</kbd>, or use the menus' Reset commands.
+      They affect the whole track (its audio source), not only the selected notes.</li>
+  <li>On Synth, after each envelope's check box, <em>Spectrum envelope points</em> (and Formant, Amplitude):
+      <kbd>Left</kbd> / <kbd>Right</kbd> choose a point - start, attack, sustain, end - said with its values
+      (<q>sustain, 0.04 s, 0 %</q>); <kbd>Up</kbd> / <kbd>Down</kbd> its level, <kbd>Page Up</kbd> / <kbd>Page Down</kbd>
+      its time (later, earlier), <kbd>Home</kbd> / <kbd>End</kbd> the first and last point, <kbd>0</kbd> back to neutral.
+      Melodyne shows no number here: time is read from the ruler under the envelope (0 to 0.5 s) and the level is the
+      percentage of the way from the middle line to the top (+) or the bottom (-). <q>no change</q> means Melodyne did not
+      move that point that way (the start has no time of its own).</li>
+  <li>Several working areas side by side (Ctrl+click on a second tab in Melodyne): each area's controls follow
+      in the tabs' order, named with their area (<q>Hi Brilliance</q>, <q>Hi bars</q>, <q>Hi menu</q>).</li>
+  <li>The Sound Editor is read from the screen: Windows' display scale must be 100 % and Melodyne's look the default one
+      (Preferences, User Interface, Look: Default). With other settings the add-on says <q>not found</q> rather than
+      pressing the wrong place.</li>
+</ul>
+</section>
+
+<section aria-labelledby="tempo">
+<h2 id="tempo">Tempo</h2>
+<h3>Hearing the tempo</h3>
+<ul>
+  <li><kbd>Alt+Shift+P</kbd> (anywhere in the main window): the tempo at the playhead, as Melodyne's Tempo field shows it,
+      and the bar's average: <q>95.3 BPM, bar 20 averages 96.2</q>. It comes from Melodyne's own tempo map, so it is exact,
+      also while playing. A free tempo (a sung vocal) can jump from beat to beat, for example 57 then 82.</li>
+  <li><kbd>Alt+Shift+T</kbd>: the whole song's tempo: <q>constant tempo 92 BPM, 4/4</q>, or
+      <q>changing tempo, 68 to 82 BPM, average 74.5, 4/4. bars 1 to 16 about 72; bars 17 to 24 slowing down from 80 to 66</q>.
+      A free tempo that changes from bar to bar is not listed part by part. The empty bars before the first note do not count.</li>
+  <li>Tempos are beats per minute of a quarter note. If the notes were not read yet you hear <q>reading the tempo first</q>.
+      After a tempo command, a tempo or time signature typed, or an undo, the tempo map is read again; while Melodyne plays
+      it cannot be read (<q>the tempo changed; it is read when playback stops</q>) and the answer comes when playback stops.</li>
+</ul>
+<h3>The Tempo field and Tempo options</h3>
+<ul>
+  <li>The <em>Tempo field</em> is the box <q>Tempo edit</q> in the Transport panel (<kbd>F6</kbd>, then <kbd>Tab</kbd>).
+      With the Tempo Editor closed it shows the tempo at the playhead (<q>about</q>: a changing tempo, <q>=</q> a constant one);
+      while you stay on it, a new tempo is said as it changes. Type a number and press <kbd>Enter</kbd> to set it.
+      Only digits, the point, minus and slash go into it - a letter is never typed into a number field
+      (a letter typed into the Tempo field while playing made Melodyne crash).</li>
+  <li><em>Tempo options</em> (right after it) says what <kbd>Enter</kbd> will do: <q>Tempo Editor closed. Enter: Edit Tempo
+      or Assign Tempo</q> - then <kbd>Enter</kbd> lists the two modes; choose one (<q>Tempo Editor open, Edit Tempo</q>). Or
+      <q>Tempo Editor open, Edit Tempo. Enter closes it</q> - then <kbd>Enter</kbd> closes the editor (<q>Tempo Editor closed</q>):
+      with the editor open, Melodyne's button closes it. To change the mode, close it and open it again in the other mode.</li>
+  <li>Edit › Tempo has the tempo commands (Make Tempo Constant, the Smooth commands, Create Linear Tempo Progression,
+      Free Tempo Assignment...). They work only while the Tempo Editor is open; otherwise you hear
+      <q>unavailable: the Tempo Editor is closed. Tempo options opens it</q>. After one, the tempo is said
+      (<q>constant tempo 92.00</q>), and <kbd>Ctrl+Z</kbd> takes it back (<q>undo, Make Tempo Constant</q>)
+      - with the Tempo Editor open; closed, Melodyne's undo leaves the tempo as it is and takes back another step, so the
+      add-on refuses it: <q>a tempo change is undone with the Tempo Editor open</q>.</li>
+</ul>
+<h3>Moving by notes with the Tempo Editor open</h3>
+<p>The arrow keys move by notes as usual, in both modes (Edit Tempo and Assign Tempo). The Tempo Editor covers the upper
+   part of the Note Editor, so fewer pitches are in view and the add-on scrolls up and down more often: a note that needs
+   scrolling takes a moment longer to be said. The add-on finds where the notes begin by itself, so this works on any
+   screen size and whatever the height of the Tempo Editor.</p>
+<h3>Changing the tempo of a stretch of bars</h3>
+<p>Melodyne's commands and a typed tempo act on the whole song - or, with a stretch of the tempo curve selected, on that
+   stretch only. The add-on selects the stretch for you:</p>
+<ol>
+  <li>Open the Tempo Editor: <kbd>F6</kbd>, <kbd>Tab</kbd> to Tempo options, <kbd>Enter</kbd>, Edit Tempo (or Assign
+      Tempo - selecting works in both modes), <kbd>Enter</kbd>; then <kbd>Escape</kbd> back to the work area.</li>
+  <li>Move the playhead into the first bar (<kbd>Alt+Left</kbd> / <kbd>Alt+Right</kbd>) and press <kbd>Alt+Shift+S</kbd>:
+      <q>tempo selection from bar 10</q>.</li>
+  <li>Move it into the last bar and press <kbd>Alt+Shift+E</kbd>. You hear <q>selecting bars 10 to 12</q> at once; scrolling
+      to far bars takes a few seconds, so stay in Melodyne and press nothing until you hear <q>selected</q> (pressed again
+      meanwhile: <q>still selecting bars 10 to 12</q>; Alt+Tab away and the selection is not finished).
+      Pressed again on the same bars it only says the average
+      again: a second drag over a selected stretch would change its tempo, so the add-on never makes one: <q>bars 10 to 12 selected, average 78.3 BPM</q>
+      (the average is what Melodyne's Tempo field shows for the selection). Whole bars are selected. The bars need not be
+      in view: the add-on scrolls the Tempo Editor with the mouse wheel to them, and a stretch longer than the screen is
+      selected to the screen's edge, scrolled on and extended with Shift+click, as Melodyne's manual describes.</li>
+  <li>Now either go to the Tempo field (<kbd>F6</kbd>, <kbd>Tab</kbd>), type a tempo and press <kbd>Enter</kbd> - only that
+      stretch changes - or use a command of Edit › Tempo, which then acts on that stretch alone.
+      Check with <kbd>Alt+Shift+P</kbd> inside and outside the stretch.</li>
+  <li><kbd>Ctrl+Z</kbd> takes a change back (<q>undo, Tempo 90</q>).</li>
+</ol>
+<p>The add-on only selects: it drags in the white area above the tempo curve, as Melodyne's manual describes, near its top
+   and well away from the curve, so the curve itself is never touched. It does nothing, and says why, when: playback runs
+   (<q>stop playback first</q>), the Tempo Editor is closed, the bars cannot be scrolled into view, or the white area cannot be found safely
+   (a very fast tempo near the top of the editor). If it says <q>bar 36 has no number on the ruler and the notes were
+   not read</q>, press <kbd>Alt+M</kbd> and try again.</p>
+<h3>Tempo regions (Assign Tempo)</h3>
+<p>In Assign Tempo mode Melodyne splits the tempo map into regions where its detection was unsure; each has a list with the
+   tempo in other ratios of its sub-beats (double, half, a triplet feel). With the Tempo Editor open in Assign Tempo, put the
+   playhead in the region and press <kbd>Alt+Shift+R</kbd>: <q>tempo region, 82 BPM, current, 2 sub-beats. 9 choices</q>.
+   <kbd>Up</kbd> and <kbd>Down</kbd> walk the list (<q>164 BPM, ratio 2/1, 1 of 9</q> doubles the tempo of that region,
+   <q>41 BPM, ratio 1/2</q> halves it); <kbd>Enter</kbd> chooses (<q>checking</q>, then, read from Melodyne's data, <q>tempo region now 164 BPM</q>, or
+   <q>nothing changed</q>), <kbd>Escape</kbd> closes it. If the tempo changed since the notes were last read, you first
+   hear <q>reading the tempo first</q>.
+   <kbd>Ctrl+Z</kbd> takes a choice back (<q>undo, tempo region 164 BPM</q>). At the end of the list the add-on adds two rows
+   of its own: <q>add a tempo region boundary at the playhead</q> (Melodyne puts it on the nearest beat) and <q>remove the
+   boundary this region starts with</q>; you hear <q>tempo region boundary added</q> or <q>removed</q>, checked on the
+   screen, and <kbd>Ctrl+Z</kbd> takes it back. A region too narrow for Melodyne to show its tempo box opens with these two
+   rows only. Nothing in Assign Tempo moves the notes: only
+   the beat grid and the metronome follow. Enter Subdivision is not available from the add-on yet. If the playhead's bar is
+   not on screen, you hear <q>finding bar 27</q> while the Tempo Editor scrolls to it. After a change of the tempo grid
+   (a region's tempo, a tempo command) the next arrow key first reads the notes again (<q>reading the notes first</q>):
+   their bars have changed.</p>
+<h3>A time signature from a bar on</h3>
+<p>With the Tempo Editor open (either mode), put the playhead in the bar where the new time signature begins and press
+   <kbd>Alt+Shift+B</kbd>. If the bar is not on screen you hear <q>finding bar 17</q> while the editor scrolls (any key stops
+   it). Then: <q>bar 17, now 4/4: type the new time signature, for example 3/4, then Enter. Escape cancels</q>. Type the
+   digits and the slash (said as <q>slash</q>; if NVDA's <em>Speak typed characters</em> is on, NVDA says them itself and
+   the add-on does not repeat them). <kbd>Backspace</kbd> and <kbd>Delete</kbd> say what is left (<q>3 slash 4</q>,
+   <q>empty</q>); <kbd>Left</kbd>, <kbd>Right</kbd>, <kbd>Home</kbd> and <kbd>End</kbd> move and say the character at the
+   cursor (<q>end</q> at the end). Other keys keep the field open and say which keys it takes. The field stays open until
+   <kbd>Enter</kbd> or <kbd>Escape</kbd>. With very narrow bars you hear <q>the bars are too narrow here: zoom in with
+   Alt+Z</q>. <kbd>Enter</kbd> takes it - <q>checking</q>, then what Melodyne made
+   of it, read from its data: <q>bar 17 now 3/4</q>. <kbd>Enter</kbd> with nothing typed cancels (<q>nothing typed;
+   cancelled</q>); with something that is not a time signature (<q>3/</q>, <q>4/3</q>) it is not sent, the field stays
+   open and you hear <q>3 slash is not a time signature: type it as 3/4 or 6/8, or Escape cancels</q>. <kbd>Escape</kbd>
+   cancels, and so do <kbd>Alt+Tab</kbd>, NVDA's keys and keys with <kbd>Ctrl</kbd> or <kbd>Alt</kbd>: Melodyne puts a mark in the bar as soon as its
+   field opens, and the add-on takes that mark out again, so nothing changes. On a bar that has a time signature already,
+   that one is edited (<kbd>Escape</kbd> then keeps it). If Melodyne's field does not open, nothing is typed:
+   <q>Melodyne's time signature field did not open; nothing typed</q>. <kbd>Ctrl+Z</kbd> takes a new time signature back
+   with the Tempo Editor open. The Time signature field of the Transport panel changes the time signature in force at the
+   playhead instead.</p>
+</section>
+
+<section aria-labelledby="metronome">
+<h2 id="metronome">Metronome</h2>
+<ul>
+  <li><kbd>M</kbd> in the work area (Melodyne's own key) switches the metronome: <q>Metronome on</q> / <q>Metronome off</q>, as the dial shows it.</li>
+  <li>In the Transport panel (<kbd>F6</kbd>), the <em>Metronome</em> control sits between Time signature and Tempo:
+      <kbd>Space</kbd> switches it; <kbd>Up</kbd> / <kbd>Down</kbd> change its volume a step (0.7 dB),
+      <kbd>Page Up</kbd> / <kbd>Page Down</kbd> five steps, <kbd>Home</kbd> / <kbd>End</kbd> to the loudest (0 dB) and the softest (-36 dB).
+      The new volume is said at once (<q>-4.19 dB</q>) and checked a moment later in Melodyne's own tool tip.
+      From anywhere in the main window: <kbd>Alt+Shift+Page Up</kbd> / <kbd>Alt+Shift+Page Down</kbd> (<q>Metronome -0.70 dB</q>).</li>
+  <li>The metronome clicks in the project's Tempo and Time signature (next to it in the Transport panel; type 3/4 or 6/8 there and press Enter).</li>
+  <li>The volume is changed without switching the metronome on or off. Below -34 dB Melodyne's dial does not show whether it is on;
+      the add-on then goes by what it saw last.</li>
+</ul>
+</section>
+
+<section aria-labelledby="settings">
+<h2 id="settings">Settings</h2>
+<p>NVDA menu › Preferences › Settings › <strong>Melodyne Access</strong>:</p>
+<table>
+  <caption>Add-on settings</caption>
+  <thead><tr><th scope="col">Setting</th><th scope="col">What it does</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Keep Melodyne's main window maximized</th><td>More notes in view, found faster (default on)</td></tr>
+    <tr><th scope="row">Automatic note sync, seconds of quiet</th><td>Sync by itself after edits, after that many seconds without a key (default 5)</td></tr>
+    <tr><th scope="row">Left and Right skip faint notes</th><td>Pass over the quietest notes (breath, the tail of a sound)</td></tr>
+    <tr><th scope="row">Say each note's number</th><td><q>note 12 of 1469</q></td></tr>
+    <tr><th scope="row">Say each note's time</th><td>Its time in the song, <q>1:23</q></td></tr>
+    <tr><th scope="row">Alt+Left and Alt+Right move by</th><td>Seconds or bars, and the size of the step</td></tr>
+    <tr><th scope="row">Hear notes when editing</th><td>Keep Melodyne's note monitoring on (default on)</td></tr>
+    <tr><th scope="row">A tone of the note's pitch</th><td>Off (default); only for notes Melodyne does not sound (too short to click, or every note with note monitoring off); or for every note, besides Melodyne's own sound</td></tr>
+    <tr><th scope="row">Block Melodyne's A key</th><td>A alone does nothing in the work area (default on)</td></tr>
+  </tbody>
+</table>
+</section>
+
+<section aria-labelledby="speech">
+<h2 id="speech">Understanding what you hear</h2>
+<dl>
+  <dt><q>faint</q></dt>
+  <dd>A very quiet note — usually breath, the tail of a sound, or a soft sound between words. Melodyne counts it as a note.</dd>
+  <dt><q>too short to select at this zoom</q></dt>
+  <dd>The note is too narrow on screen to be selected safely. Press <kbd>Alt+Z</kbd>, then the arrow again.</dd>
+  <dt><q>zoomed in too far, Alt+Shift+Z zooms out</q></dt>
+  <dd>Only one bar line of the ruler is in view, so the add-on cannot place notes. <kbd>Alt+Z</kbd> never zooms in that far (it stops at about 3 bars in view); it can happen after zooming with Melodyne's own keys.</dd>
+  <dt><q>zoom unchanged</q></dt>
+  <dd>The zoom key did not change Melodyne's view: Melodyne zooms no further, or the key did not reach the Note Editor. Press it once more.</dd>
+  <dt><q>the note could not be brought into view</q></dt>
+  <dd>The editor could not be scrolled to the note. The add-on reads Melodyne's scroll bar under the notes by its thumb, even when the bar's empty part is not drawn. If you still hear this, press <kbd>Alt+Shift+Z</kbd> once and try again.</dd>
+  <dt><q>nothing moved</q></dt>
+  <dd>Melodyne's data shows the edit changed nothing (for example Ctrl+Right when notes touch). Do not press Ctrl+Z then: it would undo an earlier edit.</dd>
+  <dt><q>10 of 32 notes moved</q></dt>
+  <dd>Melodyne moved only some of the selected notes.</dd>
+  <dt><q>notes not synced, press Alt+M</q></dt>
+  <dd>The notes have not been read from Melodyne yet.</dd>
+</dl>
+</section>
+
+<section aria-labelledby="trouble">
+<h2 id="trouble">Troubleshooting</h2>
+<table>
+  <caption>Common problems</caption>
+  <thead><tr><th scope="col">Problem</th><th scope="col">What to do</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Cents or zoom do nothing</th><td>Close Melodyne once and open it again, so the add-on can put in its shortcuts. With shortcuts of your own, set the keys listed in <a href="#setup">What the add-on sets up in Melodyne</a>.</td></tr>
+    <tr><th scope="row"><q>note not read</q></th><td>In Melodyne's Preferences › User Interface, set Pitch labels to English and Look to Default.</td></tr>
+    <tr><th scope="row">No sound while editing</th><td>Press <kbd>Alt+Shift+A</kbd> until you hear <q>note monitoring on</q>. If playback with Space is silent too, check Melodyne's Preferences › Audio (audio device and output).</td></tr>
+    <tr><th scope="row">The undo history is short</th><td>Melodyne keeps 25 steps. Preferences › User Interface › Maximum undo levels: 100. To undo all changes of some notes: select them, then Edit › Restore Original › Undo All Changes.</td></tr>
+  </tbody>
+</table>
+</section>
+
+<section aria-labelledby="logs">
+<h2 id="logs">Sending a report</h2>
+<p>When something does not work as described, a report lets it be fixed quickly. It is made on your computer and
+   sent only by you.</p>
+<ol class="steps">
+  <li>Open NVDA's menu (<kbd>NVDA+N</kbd>), Preferences, Settings, and choose <strong>Melodyne Access</strong>.</li>
+  <li>Under <strong>Troubleshooting</strong>, check <em>Record a troubleshooting log</em> and press OK.</li>
+  <li>In Melodyne, do again what went wrong.</li>
+  <li>Back in the same settings page, press <strong>Create a report to send</strong>. The add-on makes
+      <em>MelodyneAccess-report-(date).zip</em> in the log folder and opens that folder.</li>
+  <li>Send the file, with a few words about what you did and what you expected, to the address in
+      <a href="#about">About</a> (or attach it to an issue on GitHub).</li>
+</ol>
+<p><strong>What a report holds:</strong> what the add-on did in Melodyne, what NVDA said in Melodyne (only speech
+   from Melodyne and the add-on — other programs are never recorded, and <em>Include what NVDA says</em> can be
+   unchecked), small pictures of parts of Melodyne's screen where something could not be read, NVDA's own log, and the
+   versions of the add-on, NVDA, Melodyne and Windows. Each log is kept under 2 MB (the one before is kept as well), so
+   the folder stays a few megabytes. The log folder is <em>Documents\Melodyne Access logs</em> unless you choose
+   another one (<em>Browse...</em>); <em>Clear the log</em> empties it. Switch the log off again when you are done.</p>
+</section>
+
+<section aria-labelledby="about">
+<h2 id="about">About, credits and contact</h2>
+<p>Melodyne Access was made so that blind and visually impaired singers, producers and engineers can tune and edit
+   vocals in Melodyne themselves, with the same confidence as anyone else: every action is spoken, and every change is
+   checked against Melodyne's own data before it is reported.</p>
+<dl>
+  <dt>Project lead, design and testing</dt><dd>Amirali Amiri</dd>
+  <dt>Testing</dt><dd>Mehdi Farahmand, on a second computer - thank you, Mehdi</dd>
+  <dt>Code</dt><dd>Written by Claude (Anthropic) in Claude Code, from Amirali's design, testing and feedback</dd>
+  <dt>Contact</dt><dd>E-mail <a href="mailto:amiriaz2289@gmail.com">amiriaz2289@gmail.com</a>, Telegram
+      <a href="https://t.me/Amir20773">@Amir20773</a></dd>
+  <dt>License</dt><dd>GNU General Public License, version 2 (the license of NVDA itself): free to use, study,
+      share and improve.</dd>
+</dl>
+<p>It was built over about a month of daily work, from October 2026, and its first public release is on
+   5 December 2026 (14 Azar 1405), Amirali's birthday. A stable version is planned for the NVDA Add-on Store. Ideas,
+   reports and tests are very welcome.</p>
+</section>
+
+</main>
+
+<footer role="contentinfo">
+  <p>Melodyne Access 2.4 · An NVDA add-on for Celemony Melodyne 5 Studio · by Amirali Amiri · Melodyne is a trademark of Celemony Software GmbH;
+     this add-on is not made by or affiliated with Celemony.</p>
+</footer>
+</body>
+</html>

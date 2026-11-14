@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+dist/
+*.nvda-addon
+MelodyneAccess-logs-*/
+MelodyneAccess-logs-*.zip
+MelodyneAccess-report-*.zip
+melodyneAccess-*/
+release-notes.md
+# Local notes, not part of the project
+README-fa.md
+ROADMAP-fa.md
+PUBLISH-fa.md
+# A commercial song's notes (tests that need it skip without it)
+tests/fixtures/wildflower_export.mid

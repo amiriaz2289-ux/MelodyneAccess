@@ -1,0 +1,16 @@
+name: Idea or request
+description: A part of Melodyne you would like to use with NVDA, or an improvement.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to do in Melodyne?
+      description: The task, and how you do it today (or why you cannot).
+    validations:
+      required: true
+  - type: textarea
+    id: how
+    attributes:
+      label: How should it sound or work?
+      description: Keys you would expect, what should be said. Optional.

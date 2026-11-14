@@ -1,0 +1,67 @@
+name: Release
+
+# Runs when a tag like v2.4.0 (or v2.5.0-beta.1) is pushed, or from "Prepare a release".
+# The tag must match the version in addon/manifest.ini. A version with a dash
+# (2.5.0-beta.1, 2.5.0-rc.1) is published as a pre-release; any other as the latest release.
+on:
+  push:
+    tags: ["v*"]
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Check the tag against the manifest
+        shell: bash
+        run: |
+          VERSION=$(python -c "import re;print(re.search(r'^version\s*=\s*(\S+)', open('addon/manifest.ini',encoding='utf-8').read(), re.M).group(1))")
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          if [ "v$VERSION" != "$TAG" ]; then
+            echo "Tag $TAG does not match manifest version $VERSION"; exit 1
+          fi
+      - name: Run the tests
+        shell: bash
+        run: for t in tests/test_*.py; do python "$t" || exit 1; done
+      - name: Build the add-on
+        run: python build.py
+      - name: Release notes from CHANGELOG.md
+        shell: bash
+        run: |
+          python - <<'PY'
+          import os, re
+          text = open("CHANGELOG.md", encoding="utf-8").read()
+          version = os.environ["VERSION"]
+          def section(name):
+              m = re.search(r"^## \[" + re.escape(name) + r"\].*?$(.*?)(?=^## \[|^\[|\Z)", text, re.S | re.M)
+              return m.group(1).strip() if m else None
+          # A pre-release: what is coming ("Unreleased"), if it has no section of its own.
+          notes = section(version) or ("-" in version and section("Unreleased")) or "See CHANGELOG.md."
+          if "-" in version:
+              notes = ("**Pre-release** for testing: it may still have problems. "
+                       "Please report what you find (see the README).\n\n" + notes)
+          notes += "\n\n**Install:** download the .nvda-addon file below and open it; restart NVDA when asked."
+          open("release-notes.md", "w", encoding="utf-8").write(notes)
+          PY
+      - name: Publish the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "$VERSION" == *-* ]]; then KIND=--prerelease; else KIND=--latest; fi
+          gh release create "$TAG" dist/*.nvda-addon $KIND --title "Melodyne Access $VERSION" --notes-file release-notes.md

@@ -1,0 +1,60 @@
+# Changelog
+
+All notable changes to Melodyne Access. Versions follow [Semantic Versioning](https://semver.org/);
+the version in `addon/manifest.ini` is the single source of truth.
+
+## [Unreleased]
+
+To be the first public release, 2.4.0 (planned for 2026-12-05). Pre-releases for testing: 2.4.0-beta.N.
+
+### Added
+- **Tempo:** the tempo at the playhead (`Alt+Shift+P`) and of the whole song (`Alt+Shift+T`); the Tempo Editor
+  opened and closed from Tempo options; a stretch of bars selected in the Tempo Editor (`Alt+Shift+S`, `Alt+Shift+E`)
+  for a typed tempo or a tempo command; tempo commands undoable with `Ctrl+Z`.
+- **Time signatures** from any bar (`Alt+Shift+B`): Melodyne's field as an edit box (digits, slash, Backspace, Delete,
+  arrows, Home, End), the result read back from Melodyne's data, cancelling leaves nothing behind.
+- **Tempo regions** in Assign Tempo (`Alt+Shift+R`): a region's tempo doubled, halved or set to another ratio; region
+  boundaries added and removed.
+- **Moving by notes with the Tempo Editor open**, in both modes and on any screen size.
+- **Troubleshooting log** in the settings, with a chosen folder, size limits and a *Create a report* button.
+- Sound Editor, metronome, master volume and audio device settings made accessible.
+
+### Changed
+- `Ctrl+Z` and Edit › Undo never reach Melodyne's import of the file; edits are remembered across a reload of the
+  add-on, and forgotten when another file or project is opened.
+- The speech log records only Melodyne's speech; every log line carries its date.
+
+### Fixed
+- Notes could not be found with the Tempo Editor open ("could not be brought into view").
+- Too many wheel notches when scrolling to a note's row; slow first note after opening the Tempo Editor.
+- A stale description of Tempo options right after choosing a mode.
+- Bar numbers off by one in the time signature result right after a reload.
+- Correct Pitch: a slider misread while the window was still being drawn ("-80%" for 82 %), and "not changed"
+  said after it; a range of values (notes corrected differently) is read as a range.
+- Correct Pitch: it is said when notes tuned by hand will be left out (Melodyne's *Include notes edited manually*).
+- The speech log could record other programs' messages while the add-on was busy (during a sync).
+- A time signature that is not one ("3/", "4/3") is no longer sent to Melodyne with Enter.
+- The troubleshooting log's version header was written twice when a log file was full.
+- Tempo regions: adding or removing a boundary was said as "nothing changed" with a screen scaling above 100 %;
+  a choice in the list is now checked against Melodyne's data ("tempo region now 164 BPM" or "nothing changed").
+
+## [2.3.x] — 2026-11
+
+### Added
+- Smart selection: the same note, every octave, fifths, the same beat, following notes, invert, the last selection,
+  between the locators, hidden notes; notes chosen one by one.
+- Cutting and joining notes, checked against Melodyne's data.
+- Loudness and formants of notes; the macros Quantize Time and Note Leveling as dialogs.
+- Metronome control (`M`, Transport dial).
+
+### Fixed
+- An automatic undo was not sent with a Persian keyboard layout.
+- Keys pressed quickly one after another no longer run at once.
+
+## [2.0 – 2.2] — 2026-10
+
+- Note navigation from Melodyne's MIDI data; pitch, cents and timing edits; undo and redo with descriptions.
+- Melodyne's menus, dialogs and Preferences as standard Windows controls; panels with `F6`.
+- Zoom so that short notes can be selected; playback keys with spoken position.
+
+[2.4.0]: ../../releases/tag/v2.4.0
