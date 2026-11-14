@@ -25,7 +25,11 @@ permissions:
 
 jobs:
   prepare:
-    runs-on: ubuntu-latest
+    # (Windows, as the add-on: the tests read Windows paths.)
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
     outputs:
       tag: ${{ steps.bump.outputs.tag }}
     steps:

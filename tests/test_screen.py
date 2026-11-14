@@ -613,7 +613,7 @@ class PrefsTests(unittest.TestCase):
         self.assertEqual(sf.file_for_track("ir T...Roo To", more), more[2])
         self.assertIsNone(sf.file_for_track("Something else", paths))
         # The user's track: "Billie " lost, 0 read as O, "]" as ")" (2026-11-08).
-        vocal = more + ["D:\Music\Billie Eilish - WILDFLOWER (Isolated Vocals) [kOEgia0uT2c].mp3"]
+        vocal = more + [r"D:\Music\Billie Eilish - WILDFLOWER (Isolated Vocals) [kOEgia0uT2c].mp3"]
         self.assertEqual(sf.file_for_track("Eilis...kOEgiaOuT2c)", vocal), vocal[3])
         self.assertEqual(sf.file_for_track("Billie Eilis...kOEgia0uT2c]", vocal), vocal[3])
 
