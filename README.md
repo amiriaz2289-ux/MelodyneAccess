@@ -68,7 +68,7 @@ Melodyne's own data before it is reported.
 - Windows 10 or 11
 - [NVDA](https://www.nvaccess.org/) 2024.1 or later (tested with 2026.3)
 - Celemony Melodyne 5 Studio (tested with 5.4.2.6), English user interface
-- A screen scaling of 100 % works best; other scalings are supported
+- Windows display scale at **100 %** (tested at 1920 × 1080); other screen sizes work, other scales are not tested yet
 
 ## Installation
 

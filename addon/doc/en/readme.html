@@ -126,6 +126,7 @@
       <li>Version 2.4</li>
       <li>NVDA 2024.1 or later (tested with 2026.3)</li>
       <li>Melodyne 5 Studio (tested with 5.4.2.6)</li>
+      <li>Windows display scale 100 % (tested at 1920 × 1080)</li>
     </ul>
   </div>
 </header>
@@ -135,7 +136,6 @@
 <nav class="toc" aria-labelledby="toc-title">
   <h2 id="toc-title">Contents</h2>
   <ol>
-    <li><a href="#new">What is new in 2.4</a></li>
     <li><a href="#start">Getting started</a></li>
     <li><a href="#setup">What the add-on sets up in Melodyne</a></li>
     <li><a href="#notes">Moving between notes</a></li>
@@ -162,39 +162,10 @@
   </ol>
 </nav>
 
-<section aria-labelledby="new">
-<h2 id="new">What is new in 2.4</h2>
-<ul>
-  <li><strong>Tempo, from the keyboard:</strong> hear the tempo at the playhead and of the whole song
-      (<kbd>Alt+Shift+P</kbd>, <kbd>Alt+Shift+T</kbd>); open the Tempo Editor from Tempo options; select a stretch of
-      bars (<kbd>Alt+Shift+S</kbd>, <kbd>Alt+Shift+E</kbd>) and give it a tempo or a tempo command; all of it undoable.</li>
-  <li><strong>Time signatures in the middle of a song</strong> (<kbd>Alt+Shift+B</kbd>): Melodyne's field as a real
-      edit box, the result read back from Melodyne's data.</li>
-  <li><strong>Tempo regions in Assign Tempo</strong> (<kbd>Alt+Shift+R</kbd>): double or halve a region's tempo, add or
-      remove region boundaries.</li>
-  <li><strong>Moving by notes with the Tempo Editor open</strong>, in both modes, on any screen size.</li>
-  <li><strong>Safer undo:</strong> <kbd>Ctrl+Z</kbd> and Edit › Undo never reach Melodyne's import of the file (which
-      would take the notes away); your edits are remembered when the add-on is reloaded.</li>
-  <li><strong>Sound Editor, metronome and audio settings</strong> made accessible (see their sections).</li>
-  <li><strong>A troubleshooting log you switch on in the settings</strong>, kept small and private, and a
-      <em>Create a report</em> button that puts everything a fix needs into one file.</li>
-</ul>
-<details>
-<summary>What was new in 2.3</summary>
-<ul>
-  <li><strong>Smart selection:</strong> the same note, every octave, fifths, the same beat, all following notes, invert, the last selection, between the locators, hidden notes. Also notes chosen one by one, apart from each other.</li>
-  <li><strong>Cutting and joining notes,</strong> checked against Melodyne's MIDI data. If Melodyne changes a note without cutting it, the add-on undoes that and says so.</li>
-  <li><strong>Loudness and formants of notes</strong> by the keys that move their pitch.</li>
-  <li><strong>The macros Quantize Time and Note Leveling</strong> as dialogs. On their sliders, hold an arrow key to keep changing the value; you hear where it ends when you let go.</li>
-  <li><strong>Fixed:</strong> with a Persian keyboard layout an automatic undo was not sent. In a wide zoom, an arrow key could say a very short note while Melodyne chose another note of the same name. A press with no note selected no longer counts as an undo step. After <q>too short to select</q> nothing stays selected, so Delete cannot take another note, and <kbd>Alt+Z</kbd> then selects the note for you. Keys pressed quickly one after another no longer run at once: they could make Melodyne crash. An edit key pressed right after an arrow now goes to the note you just heard, not the one before it. Scattered notes stay selected through a zoom.</li>
-</ul>
-</details>
-</section>
-
 <section aria-labelledby="start">
 <h2 id="start">Getting started</h2>
 <ol class="steps">
-  <li>Install <strong>melodyneAccess-2.3.x.nvda-addon</strong>: open the file, choose <em>Yes</em>, and restart NVDA when asked.</li>
+  <li>Install <strong>melodyneAccess-(version).nvda-addon</strong>: open the file, choose <em>Yes</em>, and restart NVDA when asked.</li>
   <li><strong>Close Melodyne once and open it again.</strong> While Melodyne is closed the add-on puts in the
       shortcuts and settings it needs (see <a href="#setup">What the add-on sets up in Melodyne</a>). If Melodyne was open, it says
       <q>close Melodyne once and open it again</q>.</li>
@@ -203,6 +174,10 @@
       keeps them in sync by itself.</li>
   <li>Use <kbd>Right Arrow</kbd> and <kbd>Left Arrow</kbd> to go from note to note.</li>
 </ol>
+<div class="tip"><strong>Screen settings</strong>
+  The add-on reads Melodyne's screen. It is tested with Windows' display scale at <strong>100 %</strong>
+  (Settings, System, Display, Scale) at 1920 × 1080, and Melodyne's default look; other screen sizes work, other
+  scales are not tested yet.</div>
 <div class="tip"><strong>Tip</strong>
   Keep Num Lock on. With Num Lock off, the number pad's period is Delete and removes the selected note.</div>
 </section>

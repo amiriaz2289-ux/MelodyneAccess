@@ -77,9 +77,19 @@ def region_here(main, hwnd, turns=0, last=None, synced=False):
     hi = main._editor_right(layout) - int(30 * s)
     covered, _floor = main._grid_span(layout, bar)
     top = bar[1] + int(30 * s)
-    column = ocr.luminance((lo + hi) // 2, top, 1, layout.origin[1] + layout.size[1] - top)
-    area = tempoedit.white_area([r[0] for r in column], s) if column else None
+    # Seven columns across, as for the notes: one in the middle alone fell
+    # on a bar line or a region boundary in Assign Tempo, and every
+    # Alt+Shift+R was "the Tempo Editor was not found" (2026-11-15).
+    area = None
+    for i in range(7):
+        x = lo + (hi - lo) * i // 6
+        column = ocr.luminance(x, top, 1, layout.origin[1] + layout.size[1] - top)
+        area = tempoedit.white_area([r[0] for r in column], s) if column else None
+        if area is not None:
+            break
     if covered is None or area is None:
+        devlog.trace("tempo region: not found - grid bottom %s, white area %s, columns %d-%d from y %d"
+                     % (covered, area, lo, hi, top))
         ui.message("the Tempo Editor was not found")
         return
     box_y = covered - int(9 * s)

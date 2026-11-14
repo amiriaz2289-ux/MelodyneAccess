@@ -37,6 +37,8 @@ To be the first public release, 2.4.0 (planned for 2026-12-05). Pre-releases for
 - The troubleshooting log's version header was written twice when a log file was full.
 - Tempo regions: adding or removing a boundary was said as "nothing changed" with a screen scaling above 100 %;
   a choice in the list is now checked against Melodyne's data ("tempo region now 164 BPM" or "nothing changed").
+- Tempo regions: `Alt+Shift+R` said "the Tempo Editor was not found" when the middle of the screen fell on a bar
+  line or a region boundary (it now looks across the editor, as the note keys do).
 
 ## [2.3.x] — 2026-11
 
