@@ -43,11 +43,29 @@ def words(text):
         # (The bracket's number not said here: read "(1)" for Melodyne's
         # "(2)" once, 2026-11-14 - a wrong number is worse than none.)
         return "%s BPM, ratio %s/%s" % (m.group(3), m.group(1), m.group(2))
+    m = re.match(r"^\s*=\s*([\d.]+)\s*BPM", t)
+    if m:
+        # (Its ratio not read - "= 197 bpm (I)": not the current one.)
+        return "%s BPM" % m.group(1)
     m = re.match(r"^\s*[^\d]*([\d.]+)\s*BPM\s*(?:\((\d+)\))?", t)
     if m:
         sub = ", %s sub-beats" % m.group(2) if m.group(2) else ""
         return "%s BPM, current%s" % (m.group(1), sub)
     return t
+
+
+def merge_rows(rows):
+    """Pieces of one row read apart joined again: ("3/2", 489) and
+    ("= 98 bpm (2)", 489) are "3/2 = 98 bpm (2)" (2026-11-15)."""
+    out = []
+    for text, cy in rows:
+        if out and abs(out[-1][1] - cy) <= 3:
+            prev = out[-1][0]
+            ratio_first = re.match(r"^\s*\d+\s*/\s*\d+\s*$", text) and not re.match(r"^\s*\d+\s*/", prev)
+            out[-1] = ((text + " " + prev) if ratio_first else (prev + " " + text), out[-1][1])
+        else:
+            out.append((text, cy))
+    return out
 
 
 def region_here(main, hwnd, turns=0, last=None, synced=False):
@@ -212,7 +230,7 @@ def _opened(main, hwnd, before, tries):
 
     def got(lines):
         rows = [(lexicon.correct(t), cy) for t, cy in screen.popup_rows(lines or [])]
-        rows = [(t, cy) for t, cy in rows if t.strip()]
+        rows = merge_rows([(t, cy) for t, cy in rows if t.strip()])
         devlog.trace("tempo region: list rows %s" % (rows,))
         if not rows:
             winapi.post_key(lst, 0x1B)

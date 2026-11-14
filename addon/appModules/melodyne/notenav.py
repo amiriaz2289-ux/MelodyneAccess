@@ -1397,9 +1397,21 @@ class NoteNav:
         then()."""
         main = self.main
         first, last = main._visible
+        # Never above the notes' part: with the Tempo Editor open its area is
+        # there, and a click in it changes the tempo map.
+        bar = self._editor_bar(layout)
+        if bar is None:
+            then()
+            return
+        grid = main._grid_span(layout, bar)
+        if grid[0] is not None:
+            first = max(first, grid[0] + 4)
+        if grid[1] is not None:
+            last = min(last, grid[1] - 4)
+        view = self._view(layout, bar)
         top = max(first, point[1] - 60)
         bottom = min(last, point[1] + 60)
-        left = max(self._view(layout, self._bar[2])[0], point[0] - 120)
+        left = max(view[0], point[0] - 120)
         width = 240
         spot = None
         if bottom - top > 12:
@@ -1408,7 +1420,15 @@ class NoteNav:
             # was taken for a double click (10 px away; nothing chosen,
             # 2026-10-28).
             spot = navmodel.empty_spot(raw, left, top, width, bottom - top, point, away=30) if raw else None
-        devlog.trace("nav: letting go of the chosen notes: click on bare grid at %s" % (spot,))
+        if spot is None and last - first > 12 and view[1] - view[0] > 40:
+            # None near it (the Tempo Editor open: the notes' part is short
+            # and full - "E 4, still selected" for every Escape, 2026-11-15):
+            # anywhere in the notes' part in view.
+            width = view[1] - view[0]
+            raw = ocr.raw_capture(view[0], first, width, last - first)
+            spot = navmodel.empty_spot(raw, view[0], first, width, last - first, point, away=30) if raw else None
+        devlog.trace("nav: letting go of the chosen notes: click on bare grid at %s (rows %s-%s, grid %s)"
+                     % (spot, first, last, grid))
         # A press 100 ms after it was lost (nothing chosen) - 300 ms after,
         # it chose (2026-10-28).
         if spot is None or not self._click(spot, on_done=lambda: actuator.later(350, then)):

@@ -39,6 +39,10 @@ To be the first public release, 2.4.0 (planned for 2026-12-05). Pre-releases for
   a choice in the list is now checked against Melodyne's data ("tempo region now 164 BPM" or "nothing changed").
 - Tempo regions: `Alt+Shift+R` said "the Tempo Editor was not found" when the middle of the screen fell on a bar
   line or a region boundary (it now looks across the editor, as the note keys do).
+- Tempo regions: a list row read in two pieces is joined again, and a row whose ratio was not read is no longer
+  said as the current one.
+- `Escape` (no note selected) with the Tempo Editor open said "still selected": no bare grid was found to click;
+  it is now looked for in the whole notes' part, never in the tempo area.
 
 ## [2.3.x] — 2026-11
 
