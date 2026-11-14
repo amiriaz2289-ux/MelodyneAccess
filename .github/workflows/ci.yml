@@ -9,8 +9,8 @@ jobs:
   test-and-build:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.13"
       - name: Run the tests
@@ -18,7 +18,7 @@ jobs:
         run: for t in tests/test_*.py; do echo "== $t"; python "$t" || exit 1; done
       - name: Build the add-on
         run: python build.py
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: melodyneAccess
           path: dist/*.nvda-addon
