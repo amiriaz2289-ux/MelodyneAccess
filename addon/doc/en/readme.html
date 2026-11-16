@@ -633,22 +633,25 @@
 <h3>A time signature from a bar on</h3>
 <p>With the Tempo Editor open (either mode), put the playhead in the bar where the new time signature begins and press
    <kbd>Alt+Shift+B</kbd>. If the bar is not on screen you hear <q>finding bar 17</q> while the editor scrolls (any key stops
-   it). Then: <q>bar 17, now 4/4: type the new time signature, for example 3/4, then Enter. Escape cancels</q>. Type the
-   digits and the slash (said as <q>slash</q>; if NVDA's <em>Speak typed characters</em> is on, NVDA says them itself and
-   the add-on does not repeat them). <kbd>Backspace</kbd> and <kbd>Delete</kbd> say what is left (<q>3 slash 4</q>,
-   <q>empty</q>); <kbd>Left</kbd>, <kbd>Right</kbd>, <kbd>Home</kbd> and <kbd>End</kbd> move and say the character at the
-   cursor (<q>end</q> at the end). Other keys keep the field open and say which keys it takes. The field stays open until
-   <kbd>Enter</kbd> or <kbd>Escape</kbd>. With very narrow bars you hear <q>the bars are too narrow here: zoom in with
-   Alt+Z</q>. <kbd>Enter</kbd> takes it - <q>checking</q>, then what Melodyne made
-   of it, read from its data: <q>bar 17 now 3/4</q>. <kbd>Enter</kbd> with nothing typed cancels (<q>nothing typed;
-   cancelled</q>); with something that is not a time signature (<q>3/</q>, <q>4/3</q>) it is not sent, the field stays
-   open and you hear <q>3 slash is not a time signature: type it as 3/4 or 6/8, or Escape cancels</q>. <kbd>Escape</kbd>
-   cancels, and so do <kbd>Alt+Tab</kbd>, NVDA's keys and keys with <kbd>Ctrl</kbd> or <kbd>Alt</kbd>: Melodyne puts a mark in the bar as soon as its
-   field opens, and the add-on takes that mark out again, so nothing changes. On a bar that has a time signature already,
-   that one is edited (<kbd>Escape</kbd> then keeps it). If Melodyne's field does not open, nothing is typed:
-   <q>Melodyne's time signature field did not open; nothing typed</q>. <kbd>Ctrl+Z</kbd> takes a new time signature back
-   with the Tempo Editor open. The Time signature field of the Transport panel changes the time signature in force at the
-   playhead instead.</p>
+   it). Melodyne's field then opens and is said as an edit field with its text selected: <q>bar 17, time signature edit,
+   4 slash 4 selected. Type for example 3 slash 4; Enter applies, Escape cancels</q>.</p>
+<p>It works as NVDA's other edit fields: what you type replaces the selection, each digit and the slash are said as you
+   type them (also with NVDA's <em>Speak typed characters</em> on); <kbd>Backspace</kbd> says the character it deleted;
+   <kbd>Left</kbd>, <kbd>Right</kbd>, <kbd>Home</kbd>, <kbd>End</kbd> and <kbd>Delete</kbd> say the character at the
+   cursor (<q>blank</q> at the end); <kbd>Up</kbd> and <kbd>Down</kbd> read the whole field, and so do NVDA's
+   <em>read current line</em> and <em>report focus</em> (<kbd>NVDA+Up</kbd>, <kbd>NVDA+L</kbd>, <kbd>NVDA+Tab</kbd>).
+   NVDA's other keys work as usual and leave the field open; Num Lock and Caps Lock are passed on. Any other key keeps
+   the field open and says <q>digits and slash only; Enter applies, Escape cancels</q>.</p>
+<p><kbd>Enter</kbd> applies it - <q>checking</q>, then what Melodyne made of it, read from its data: <q>bar 17 now
+   3/4</q>. <kbd>Enter</kbd> with nothing typed cancels (<q>nothing typed; cancelled</q>); with something that is not a
+   time signature (<q>3/</q>, <q>4/3</q>) nothing is sent, the field stays open and you hear <q>3 slash is not a time
+   signature: type it as 3/4 or 6/8, or Escape cancels</q>. <kbd>Escape</kbd> cancels, and so do <kbd>Alt+Tab</kbd> and
+   keys with <kbd>Ctrl</kbd> or <kbd>Alt</kbd>: Melodyne puts a mark in the bar as soon as its field opens, and the
+   add-on takes that mark out again, so nothing changes. On a bar that has a time signature already, that one is edited
+   (<kbd>Escape</kbd> then keeps it). With very narrow bars you hear <q>the bars are too narrow here: zoom in with
+   Alt+Z</q>; if Melodyne's field does not open, nothing is typed: <q>Melodyne's time signature field did not open;
+   nothing typed</q>. <kbd>Ctrl+Z</kbd> takes a new time signature back with the Tempo Editor open. The Time signature
+   field of the Transport panel changes the time signature in force at the playhead instead.</p>
 </section>
 
 <section aria-labelledby="metronome">

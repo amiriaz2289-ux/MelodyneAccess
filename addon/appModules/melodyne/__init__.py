@@ -451,11 +451,19 @@ class AppModule(appModuleHandler.AppModule):
     # (Not the add-on's keys: Backspace would delete notes.)
     _SIG_KEYS = dict([(0x30 + d, 0x60 + d) for d in range(10)] + [(0x60 + d, 0x60 + d) for d in range(10)]
                      + [(0xBF, 0x6F), (0x6F, 0x6F), (0x08, 0x08), (0x25, 0x25), (0x27, 0x27),
-                        (0x2E, 0x2E), (0x24, 0x24), (0x23, 0x23), (0x0D, 0x0D), (0x1B, 0x1B)])
+                        (0x2E, 0x2E), (0x24, 0x24), (0x23, 0x23), (0x0D, 0x0D), (0x1B, 0x1B),
+                        (0x26, 0x26), (0x28, 0x28)])
     # Measured in Melodyne's field 2026-11-14: Backspace, Delete, Left, Right
     # take one step each; Home and End do nothing there (sent as Lefts and
     # Rights instead).
     _SIG_MOVES = (0x25, 0x27, 0x24, 0x23, 0x2E)
+    # Num Lock, Caps Lock, Scroll Lock: they go on, nothing said (held, each
+    # repeat said the field's keys - eight times in 0.3 s, 2026-11-16).
+    _SIG_PASS = (0x90, 0x14, 0x91)
+    # NVDA's keys that read the field, as in an edit field: read the line
+    # (desktop, laptop) and say the focus.
+    _SIG_READ = ("nvda+uparrow", "nvda+l", "nvda+tab")
+    _sig_hint_at = 0.0
 
     def _signature_key(self, gesture):
         import time
@@ -475,33 +483,43 @@ class AppModule(appModuleHandler.AppModule):
         if front not in (typing["hwnd"], typing.get("window")) and winapi.root(front) != typing["hwnd"]:
             tempoedit.typing_over()
             return False
-        names = {n.lower().replace("left", "").replace("right", "") for n in (getattr(gesture, "modifierNames", ()) or ())}
-        # (No Shift: Shift with a number pad key is a Melodyne shortcut - Shift+0
-        # is Undo All Changes - should the field have closed.)
         if getattr(gesture, "isModifier", False):
             return False
+        if getattr(gesture, "vkCode", None) in self._SIG_PASS:
+            return False
         ids = [str(i).lower() for i in (getattr(gesture, "identifiers", ()) or ())]
-        if any(i.endswith("alt+tab") or "nvda" in i for i in ids):
-            # Alt+Tab and NVDA's own keys go on as they are; the field is
-            # closed first (a new time signature taken out again).
+        if any(i.endswith("alt+tab") for i in ids):
+            # Away from Melodyne: the field closed first (a new time
+            # signature taken out again).
             tempoedit.cancel(self.main, "time signature cancelled")
             return False
+        if any("nvda" in i for i in ids):
+            # NVDA's own keys work as anywhere and the field stays open (they
+            # closed it before); those that read a line or the focus read it.
+            return any(i.endswith(k) for i in ids for k in self._SIG_READ)
         return True
 
     def script_signatureKey(self, gesture):
-        from . import tempoedit
+        import time
+        from . import forms, tempoedit
         typing = tempoedit.typing
         vk = getattr(gesture, "vkCode", None)
         names = {n.lower().replace("left", "").replace("right", "") for n in (getattr(gesture, "modifierNames", ()) or ())}
+        if "nvda" in names:
+            # Read line / report focus: the field as an edit field is said.
+            ui.message("time signature edit, %s" % tempoedit._spell(tempoedit.field_now()))
+            return
         if names and vk in self._SIG_KEYS or names - {"shift"}:
             # Ctrl+Z, Alt+arrows... with the field open: cancelled (Shift with a
             # number pad key is a Melodyne shortcut: Shift+0 is Undo All Changes).
             tempoedit.cancel(self.main, "time signature cancelled")
             return
         if vk not in self._SIG_KEYS:
-            # Any other key: the field stays open, and what it takes is said.
-            ui.message("time signature field: digits, slash, Backspace, Delete, arrows, Home, End; "
-                       "Enter takes it, Escape cancels")
+            # Any other key: the field stays open, and what it takes is said
+            # (once in a while: a key held said it again and again).
+            if time.time() - self._sig_hint_at > 1.5:
+                self._sig_hint_at = time.time()
+                ui.message("digits and slash only; Enter applies, Escape cancels")
             return
         if vk == 0x1B:
             tempoedit.cancel(self.main)
@@ -511,6 +529,11 @@ class AppModule(appModuleHandler.AppModule):
             # - in the main window number pad keys are transport and edit keys.
             tempoedit.typing_over()
             ui.message("the time signature field is closed; nothing typed")
+            return
+        if vk in (0x26, 0x28):
+            # Up and Down: a one-line field reads its line, as in Windows
+            # (nothing sent to Melodyne).
+            ui.message(tempoedit._spell(tempoedit.field_now()))
             return
         if vk == 0x0D and not typing.get("text"):
             # Enter with nothing typed: Melodyne would keep its new mark with
@@ -542,23 +565,15 @@ class AppModule(appModuleHandler.AppModule):
             tempoedit.typing_over()
             ui.message("checking")
             actuator.later(500, tempoedit.signature_typed, self.main, typing["hwnd"])
-        elif vk == 0x1B:
-            tempoedit.cancel(self.main)
-        else:
-            # Digits, "/" (said as a word: at some punctuation levels NVDA
-            # says no "/"), Backspace and the arrows: by the text the add-on
-            # sent.
-            words = tempoedit.typing_key(self._SIG_KEYS[vk])
-            typed_echo = False
-            try:
-                import config
-                typed_echo = bool(config.conf["keyboard"]["speakTypedCharacters"])
-            except Exception:
-                pass
-            if not (typed_echo and self._SIG_KEYS[vk] not in (0x08,) + self._SIG_MOVES):
-                # (With NVDA's "speak typed characters" on, NVDA says the digit
-                # and "/" itself: said twice, "3 3", 2026-11-14.)
-                ui.message(words)
+            return
+        # As NVDA's other edit fields here (forms.EditObject): the character
+        # typed, the one deleted by Backspace, the one at the cursor after an
+        # arrow, Home, End or Delete; "blank" at the end. Always said: the key
+        # never reaches a field NVDA knows, so with "speak typed characters"
+        # on NVDA said nothing either (2026-11-16).
+        said = tempoedit.typing_key(sent)
+        if said is not None:
+            forms.speak_character(said)
 
     def _region_key(self, gesture):
         """While the tempo region list (Alt+Shift+R) is open: its keys."""

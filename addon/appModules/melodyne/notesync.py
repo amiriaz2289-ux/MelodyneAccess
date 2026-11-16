@@ -143,7 +143,7 @@ class NoteSync:
         # games spoke all the time, and no sync came in six minutes, 2026-11-04.)
         spoken = self.speech_end if self.song is not None else 0.0
         quiet = time.time() - max(self.last_key, spoken, self._failed_at)
-        if quiet < wait or not self._may_start(hwnd) or self.app.main.nav.occupied():
+        if quiet < wait or not self._may_start(hwnd) or self.app.main.nav.occupied() or self._tempo_at_work():
             return                # (its windows would take the clicks under way)
         self.run(manual=False)
 
@@ -180,6 +180,16 @@ class NoteSync:
         if hwnd and winapi.class_name(hwnd) == MAIN_CLASS and winapi.thread_and_process(hwnd)[1] == self.app.processID:
             return hwnd
         return 0
+
+    @staticmethod
+    def _tempo_at_work():
+        """Alt+Shift+B, S, E or R at work, the time signature field or a
+        region's list open: an export now (the automatic one, an edit's
+        check) would bring its window up in the middle - one began while
+        Alt+Shift+B scrolled to its bar (2026-11-16). They wait; the tempo
+        actions' own reads (`anywhere`) do not."""
+        from . import tempoedit, temporegion
+        return tempoedit.working() or bool(temporegion.state.get("open"))
 
     def _may_start(self, hwnd, manual=False):
         """Nothing else going on: no menu, dialog or Preferences, not playing,
@@ -238,7 +248,8 @@ class NoteSync:
             then(self.song)
             return
         if tries > 0 and (self.busy or time.time() - self.last_key < self.CHECK_IDLE or
-                          any(winapi.key_down(vk) for vk in (0x12, 0x10, 0x11))):
+                          any(winapi.key_down(vk) for vk in (0x12, 0x10, 0x11)) or
+                          (not anywhere and self._tempo_at_work())):
             actuator.later(50, self.check_now, then, tries - 1, asked, anywhere)
             return
         if self.busy:

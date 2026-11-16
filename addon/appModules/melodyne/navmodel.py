@@ -886,7 +886,7 @@ def notes_levelled(old_notes, notes):
     return sum(1 for n in old_notes if (n.start, n.key) in now and now[(n.start, n.key)] != n.velocity)
 
 
-def cut_parts(start, end, tick, notes, reach):
+def cut_parts(start, end, tick, notes, reach, limit=None):
     """The two parts in an export of a note (start, end) cut near `tick`
     (within `reach` ticks), or None: the first at the note's start, the second
     beginning near `tick` and ending about where the note ended. By start, not
@@ -896,9 +896,19 @@ def cut_parts(start, end, tick, notes, reach):
     two joined notes met, Melodyne gives the second its old start and pitch
     back, the first ending at the cut and a gap between them (D 4 55184-56991
     cut at 56382: D 4 55184-56382 and C 4 56564-57161, 2026-11-06): then the
-    first ends near `tick`."""
+    first ends near `tick`.
+
+    `limit`: where the next note began (or None). Cut where two joined notes
+    met, Melodyne may give the second part back the old note's end - after
+    the joined note's, up to the next note (C 3 687824-689294 cut at 688559:
+    C 3 687824-688496 and G# 3 688496-689727, the next note at 689727; it was
+    taken for "changed otherwise" and undone, 2026-11-16)."""
     for second in notes:
-        if second.start <= start + 1 or abs(second.end - end) > max(reach, 300):
+        if second.start <= start + 1:
+            continue
+        near_end = abs(second.end - end) <= max(reach, 300)
+        to_next = limit is not None and end < second.end <= limit + 1
+        if not (near_end or to_next):
             continue
         for first in notes:
             if abs(first.start - start) > 1 or first is second or first.end <= first.start:
@@ -929,7 +939,9 @@ def cut_outcome(note, tick, before, notes, reach):
         return None
     fresh = [n for n in notes if print_of(n) not in before]
     if len(fresh) == 2:
-        parts = cut_parts(note.start, note.end, tick, fresh, reach)
+        # (The next note's start: no part may reach past it.)
+        later = [p[0] for p in before if p[0] >= note.end - 1 and p != print_of(note)]
+        parts = cut_parts(note.start, note.end, tick, fresh, reach, min(later) if later else None)
         if not parts:
             return None
         first, second = parts

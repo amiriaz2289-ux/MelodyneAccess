@@ -86,7 +86,8 @@ class NotePick:
         nav = self.nav
         cutter = nav.cutter
         if nav.occupied() or cutter.unchecked or time.time() - self._reading_at < 15:
-            ui.message("wait, the last one is not finished")
+            ui.message("still reading the notes" if time.time() - self._reading_at < 15
+                       else "wait, the last one is not finished")
             return True
         if not nav.notes():
             ui.message("notes not synced, press Alt+M")
@@ -101,8 +102,15 @@ class NotePick:
             return
         ui.message("reading the notes first")
         self._reading_at = time.time()
+        tries = [2]
 
         def read(song):
+            if song is None and tries[0] > 0 and not nav.sync.finding():
+                # Stopped by a key: read again once the keys rest.
+                tries[0] -= 1
+                self._reading_at = time.time()
+                nav.sync.check_now(read)
+                return
             self._reading_at = 0.0
             if song is not None and winapi.foreground() == hwnd:
                 then()

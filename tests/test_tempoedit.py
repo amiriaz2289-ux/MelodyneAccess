@@ -73,6 +73,39 @@ class BarXTests(unittest.TestCase):
         self.assertIsNone(tempoedit.bar_x([(1, 100), (5, 500)], 3))
 
 
+class SignatureField(unittest.TestCase):
+    """The field as NVDA's other edit fields speak (2026-11-16)."""
+
+    KEYS = {"/": 0x6F, "B": 0x08, "D": 0x2E, "L": 0x25, "R": 0x27, "H": 0x24, "E": 0x23}
+
+    def run_keys(self, orig, keys):
+        tempoedit.typing.update(text=None, pos=0, orig=orig)
+        said = [tempoedit.typing_key(self.KEYS.get(k) or 0x60 + int(k)) for k in keys]
+        return tempoedit.field_now(), said
+
+    def test_typed_replaces_the_selection(self):
+        self.assertEqual(self.run_keys("6/4", "3/4"), ("3/4", ["3", "/", "4"]))
+
+    def test_backspace_says_what_went(self):
+        # As in the trace: 2, Left, Right three times, Backspace four times.
+        text, said = self.run_keys("6/4", "2LRRRBBBB")
+        self.assertEqual(text, "")
+        self.assertEqual(said, ["2", "2", "", "", "", "", "", "", ""])
+
+    def test_backspace_in_the_middle(self):
+        self.assertEqual(self.run_keys("4/4", "LB"), ("4/4", [ "4", None]))
+        self.assertEqual(self.run_keys("4/4", "EB8"), ("4/8", ["", "4", "8"]))
+
+    def test_delete_and_home_end(self):
+        self.assertEqual(self.run_keys("4/4", "HD3"), ("3/4", ["4", "/", "3"]))
+        self.assertEqual(self.run_keys("12/8", "HRRE"), ("12/8", ["1", "2", "/", ""]))
+
+    def test_now_and_blank(self):
+        tempoedit.typing.update(text=None, pos=0, orig="6/4")
+        self.assertEqual(tempoedit._spell(tempoedit.field_now()), "6 slash 4")
+        self.assertEqual(tempoedit._spell(""), "blank")
+
+
 class SignatureValid(unittest.TestCase):
     def test_valid(self):
         for text in ("3/4", "4/4", "6/8", "12/8", "7/16", "1/1", "5/2"):

@@ -495,6 +495,59 @@ class CutJoin(unittest.TestCase):
         self.assertIsNone(navmodel.joined_note(55184, 56532, before))
 
 
+class HelperClick(unittest.TestCase):
+    """The note clicked before Melodyne's arrows: on its body, not on the thin
+    line at its row's middle (A 2 at 641 drawn at 646, 2026-11-16)."""
+
+    def test_on_the_body(self):
+        width, height, left, top = 40, 25, 980, 629          # rows 12 px, centre y 641
+        raw = bytearray([0xFA, 0xFA, 0xFA, 255] * (width * height))
+        def paint(y, x0, x1):
+            for x in range(x0, x1 + 1):
+                i = ((y - top) * width + (x - left)) * 4
+                raw[i:i + 3] = bytes([0xA1, 0xE0, 0xF4])
+        paint(641, 990, 1011)                                 # the thin line
+        for y in (645, 646, 647):
+            paint(y, 993, 1012)                               # the body
+        x, y = navmodel.click_point(bytes(raw), left, top, width, height, 990.7, 1011.3, 641, 12)
+        self.assertIn(y, (645, 646, 647))
+        self.assertTrue(997 <= x <= 1005)
+
+
+class CutAfterJoin(unittest.TestCase):
+    """A joined note cut again (2026-11-16, trace): Melodyne cut where the two
+    met and gave the second part the old end, up to the next note."""
+
+    class N:
+        def __init__(self, start, end, key, velocity):
+            self.start, self.end, self.key, self.velocity = start, end, key, velocity
+
+    def setUp(self):
+        N = self.N
+        self.joined = N(687824, 689294, 48, 77)
+        self.next = N(689727, 690793, 56, 80)
+        self.other = N(685378, 686200, 47, 60)
+        self.before = set((n.start, n.end, n.key, n.velocity) for n in (self.joined, self.next, self.other))
+
+    def test_the_cut_is_taken(self):
+        N = self.N
+        after = [self.other, N(687824, 688496, 48, 40), N(688496, 689727, 56, 90), self.next]
+        out = navmodel.cut_outcome(self.joined, 688559, self.before, after, 196)
+        self.assertIsNotNone(out)
+        first, second, cut = out
+        self.assertEqual((first.start, first.end, second.start, cut), (687824, 688496, 688496, 688496))
+
+    def test_not_past_the_next_note(self):
+        N = self.N
+        after = [self.other, N(687824, 688496, 48, 40), N(688496, 689900, 56, 90), self.next]
+        self.assertIsNone(navmodel.cut_outcome(self.joined, 688559, self.before, after, 196))
+
+    def test_another_note_changed_is_still_refused(self):
+        N = self.N
+        after = [N(685378, 686300, 47, 60), N(687824, 688496, 48, 40), N(688496, 689727, 56, 90), self.next]
+        self.assertIsNone(navmodel.cut_outcome(self.joined, 688559, self.before, after, 196))
+
+
 class DrawnNote(unittest.TestCase):
     """A thin note line off its row's centre, rows 12 px (2026-11-15)."""
 

@@ -75,7 +75,8 @@ class NoteCut:
             # on the line just made - and join it again. (Pressed twice while
             # the notes were read, both started at once, each clicking its
             # tool: Melodyne's tool menu stayed open, 2026-11-03.)
-            ui.message("wait, the last one is not finished")
+            ui.message("still reading the notes" if time.time() - self._reading_at < 15
+                       else "wait, the last one is not finished")
             return
         note = self._chosen()
         if note is None:
@@ -85,8 +86,17 @@ class NoteCut:
             # Edits not read yet: the list's places would be off.
             ui.message("reading the notes first")
             self._reading_at = time.time()
+            tries = [2]
 
             def read(song):
+                if song is None and tries[0] > 0 and not sync.finding():
+                    # Stopped by a key (this key pressed again, say): read
+                    # again once the keys rest. ("the notes could not be read"
+                    # twice for Alt+X pressed while they were, 2026-11-16.)
+                    tries[0] -= 1
+                    self._reading_at = time.time()
+                    sync.check_now(read)
+                    return
                 self._reading_at = 0.0
                 if song is None:
                     ui.message("the notes could not be read")

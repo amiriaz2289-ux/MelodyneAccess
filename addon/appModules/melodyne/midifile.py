@@ -67,6 +67,22 @@ class Song:
             bar += int(round((end - start) / bar_ticks))
         return bar, 1, 0.0
 
+    def bar_beat_heard(self, tick, early=0.05):
+        """(bar, beat) where a note starting at `tick` is heard: on the next
+        beat if it starts in the last `early` of a beat. Said by bar_beat()
+        alone, a note 15 ms before beat 5 was "beat 4" - on the screen it lies
+        on beat 5 (C 3 at bar 59 beat 4.99; G 3 at 1.996, 2026-11-16)."""
+        bar, beat, frac = self.bar_beat(tick)
+        if frac >= 1.0 - early:
+            for start, num, den in reversed(self.signatures):
+                if tick >= start:
+                    beat_ticks = self.division * 4.0 / den
+                    break
+            else:
+                return bar, beat
+            bar, beat, _frac = self.bar_beat(int(tick + (1.0 - frac) * beat_ticks) + 1)
+        return bar, beat
+
     def tick_at(self, bar, beat, frac=0.0):
         """The tick of (bar, beat) as bar_beat() counts them, or None."""
         first = 1

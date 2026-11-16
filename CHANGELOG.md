@@ -45,6 +45,20 @@ To be the first public release, 2.4.0 (planned for 2026-12-05). Pre-releases for
   it is now looked for in the whole notes' part, never in the tempo area.
 - Notes drawn off their row (50 cents or more) or as a thin line, with small pitch rows (the Tempo and Sound
   Editors open), were "too short to select" even after `Alt+Z`; they are now found.
+- A short note reached through Melodyne's own arrows: the note clicked first is clicked on its drawn body and checked
+  to be chosen; before, a missed click let Melodyne's arrow start from the song's first note - the view jumped to the
+  song's start and "too short to select" was said.
+- A note starting a hair before a beat is said on that beat ("bar 59 beat 5", not "beat 4").
+- A joined note cut again was taken back ("Melodyne changed it otherwise") when Melodyne gave the second part its
+  old end; that cut is now kept.
+- A key pressed again while the notes are read no longer ends in "the notes could not be read".
+- `Alt+Shift+R` waits for a note key still at work; that key's work stops if a list or menu opens.
+- No automatic note sync while `Alt+Shift+B`, `S`, `E` or `R` is at work or the time signature field is open.
+- `Alt+Shift+B` looks for the time signature strip at several places in the bar (its middle could be a beat line).
+- The time signature field speaks as NVDA's edit fields: digits always said, Backspace says what it deleted, the
+  arrows the character at the cursor, Up and Down and NVDA's read-line keys the whole field; NVDA's keys no longer
+  close it; Num Lock and Caps Lock are passed on without a message.
+- Adding a tempo region boundary where the nearest beat has one says so.
 
 ## [2.3.x] — 2026-11
 

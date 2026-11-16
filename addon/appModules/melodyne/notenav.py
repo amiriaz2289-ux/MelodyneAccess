@@ -1285,6 +1285,18 @@ class NoteNav:
             return
         n, hx0, hx1, hy = helper
         point = (navmodel.safe_x(hx0, hx1, 0.5), hy)
+        # On its drawn body, as a note clicked for itself: at its row's middle
+        # the click fell beside a thin A 2 drawn 5 px lower and chose nothing,
+        # and Melodyne's Right from nothing chose the song's first note - the
+        # view went to the song's start, "too short" (5 times, 2026-11-16).
+        row_px = rows[2]
+        left = int(hx0) - 14
+        width = max(8, int(hx1) - left + 15)
+        raw = ocr.raw_capture(left, hy - row_px, width, 2 * row_px + 1)
+        body = navmodel.click_point(raw, left, hy - row_px, width, 2 * row_px + 1, hx0, hx1, hy, row_px) \
+            if raw else None
+        if body is not None:
+            point = body
         devlog.trace("nav: %s is too short to click: from %s at %s with Melodyne's %s" % (
             self._describe(note), self._describe(n), point, "Right" if arrow == 0x27 else "Left"))
         main = self.main
@@ -1297,6 +1309,17 @@ class NoteNav:
         tries = [max(6, away + 2)]
         pressed = [0]
         waited = [0]
+        seen = [0]          # looks at the tool bar for the note clicked first
+        lists_before = set(winapi.find_windows(main.pid, "GNWindowMenu"))
+
+        def other_open():
+            """A list, menu or field opened since this began (Alt+Shift+R...)."""
+            from . import temporegion, tempoedit
+            if set(winapi.find_windows(main.pid, "GNWindowMenu")) - lists_before:
+                return True
+            menu = getattr(getattr(main, "app", None), "menu", None)
+            return bool(temporegion.state.get("open") or time.time() < tempoedit.typing.get("until", 0.0)
+                        or getattr(menu, "is_open", False))
 
         def look():
             if gen != self._gen:
@@ -1325,13 +1348,36 @@ class NoteNav:
                 ui.message(words)
                 self._finished(hwnd)
                 return
-            if tries[0] <= 0 or winapi.foreground() != hwnd:
+            if winapi.foreground() != hwnd or other_open():
+                # Another window, a list or a menu opened meanwhile (Alt+Shift+R,
+                # a menu): no arrow may go to it - the arrows went on into the
+                # tempo region list, 2026-11-16.
+                devlog.trace("nav: %s: Melodyne's arrows stopped, another window is open" % self._describe(note))
+                # (Nothing chosen as far as the list knows: an edit key now must
+                # not go to the note clicked on the way.)
+                self._nothing_chosen(note, gen)
+                self._finished(hwnd)
+                return
+            if pressed[0] == 0 and not navmodel.same_note(screen.note_number(text), cents, n.key):
+                # The note clicked first is not chosen (yet): Melodyne's arrow
+                # would start from nothing - the song's first note.
+                if seen[0] < 3:
+                    seen[0] += 1
+                    actuator.later(80, look)
+                    return
+                devlog.trace("nav: %s: %s not chosen first (tool bar %r %r): no arrows of Melodyne's" % (
+                    self._describe(note), self._describe(n), text, cents))
+                self._too_short_left(hwnd, note, gen)
+                return
+            if tries[0] <= 0:
                 # Melodyne has chosen some other note on the way.
                 self._too_short_left(hwnd, note, gen)
                 return
             tries[0] -= 1
             pressed[0] += 1
             winapi.press_key(arrow, True)       # Melodyne's Right (Left): the next note in its order
+            devlog.trace("nav: %s: Melodyne's %s %d (tool bar before it %r %r)" % (
+                self._describe(note), "Right" if arrow == 0x27 else "Left", pressed[0], text, cents))
             actuator.later(110, look)
 
         def clicked():
@@ -2026,7 +2072,7 @@ class NoteNav:
         return "%s and %d more note%s, %s" % (name, rest, "" if rest == 1 else "s", way)
 
     def _place(self, note):
-        bar, beat, _frac = self._song.bar_beat(note.start)
+        bar, beat = self._song.bar_beat_heard(note.start)
         words = "bar %d beat %d" % (bar + self.sync.offset, beat)
         if options.get("say_time"):
             # Which part of the song: its time from the start ("1:23").

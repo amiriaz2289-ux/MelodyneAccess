@@ -56,5 +56,23 @@ class MidiTests(unittest.TestCase):
         self.assertIsNone(song.near(58, first.start + 2000, 480))
 
 
+class BeatHeard(unittest.TestCase):
+    """A note a hair before a beat is said on that beat (2026-11-16)."""
+
+    def test_next_beat_only_at_its_very_end(self):
+        song = midifile.read(FIXTURE)
+        beat = song.division * 4 // song.signatures[-1][2]
+        at = song.tick_at(5, 3)
+        self.assertEqual(song.bar_beat_heard(at), (5, 3))
+        self.assertEqual(song.bar_beat_heard(at - beat // 100), (5, 3))      # 1 % before: beat 3
+        self.assertEqual(song.bar_beat_heard(at - beat // 2), (5, 2))        # half way: still beat 2
+        self.assertEqual(song.bar_beat_heard(at + beat // 2), (5, 3))
+
+    def test_last_beat_goes_to_the_next_bar(self):
+        song = midifile.read(FIXTURE)
+        beat = song.division * 4 // song.signatures[-1][2]
+        self.assertEqual(song.bar_beat_heard(song.tick_at(6, 1) - beat // 100), (6, 1))
+
+
 if __name__ == "__main__":
     unittest.main()

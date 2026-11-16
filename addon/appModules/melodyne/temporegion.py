@@ -72,10 +72,21 @@ def region_here(main, hwnd, turns=0, last=None, synced=False):
     from . import tempo
     from .mainwin import Layout
     from . import tempoedit
+    tempoedit.hold()
     mode = tempo.read_mode(hwnd)
     if mode != "Assign Tempo":
         ui.message("tempo regions are shown in Assign Tempo: Tempo options, Assign Tempo")
         return
+    if turns == 0 and not synced and (actuator._clicks["busy"] or main.nav.occupied()):
+        # A note key still at work (its clicks, Melodyne's arrows): they went
+        # on into the list - "A 2, too short" said in it (2026-11-16). A
+        # moment later, as Alt+Shift+B.
+        waits = state.get("waits", 0)
+        if waits < 10:
+            state["waits"] = waits + 1
+            actuator.later(300, region_here, main, hwnd, turns, last, synced)
+            return
+    state["waits"] = 0
     sync = getattr(main.app, "sync", None)
     if not synced and turns == 0 and sync is not None and sync.song is not None             and main._tempo_dirty is sync.song:
         # The tempo map changed since the last export: read first, so that a
@@ -206,6 +217,7 @@ def region_here(main, hwnd, turns=0, last=None, synced=False):
         if turns == 0:
             ui.message("finding bar %d" % now[0])
         devlog.trace("tempo region: wheel %+d to bar %d" % (notches, now[0]))
+        tempoedit.hold(count * 0.03 + 2.5)
         if not actuator.wheel(main.pid, int(centre), white_y, notches, horizontal=True, spacing=30):
             ui.message("Melodyne is not in front")
             return
@@ -295,6 +307,11 @@ def _boundary(main, what):
             main.nav.step_edit_once("tempo", "tempo region boundary removed")
             main.tempo_changed()
             ui.message("tempo region boundary removed")
+        elif what == ADD and after == before and any(0 < abs(h - x) <= 60 * state.get("scale", 1.0)
+                                                     for h in before):
+            # Melodyne puts a boundary on the nearest beat: there was one
+            # there already ("nothing changed" said no more, 2026-11-16).
+            ui.message("nothing changed: the nearest beat has a region boundary already")
         else:
             ui.message("nothing changed")
 

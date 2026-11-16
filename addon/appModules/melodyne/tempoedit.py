@@ -91,6 +91,25 @@ def drag_height(columns, top, scale=1.0):
     return y
 
 
+_work = {"until": 0.0}
+
+
+def hold(seconds=3.0):
+    """A tempo action is at work for about this long (its wheel turns and
+    clicks): no automatic note sync meanwhile - one began while Alt+Shift+B
+    scrolled to its bar, and its Export window came up in the middle
+    (2026-11-16)."""
+    import time
+    _work["until"] = max(_work["until"], time.time() + seconds)
+
+
+def working():
+    """A tempo action at work, or the time signature field open."""
+    import time
+    now = time.time()
+    return now < _work["until"] or now < typing.get("until", 0.0)
+
+
 def mark_first(main, hwnd, tries=3):
     """Alt+Shift+S: the bar at the playhead, the stretch's first."""
     from .mainwin import Layout
@@ -148,6 +167,7 @@ def select_to_here(main, hwnd, tries=3, synced=False):
     and extended to its end with Shift+click (the manual: "lengthen ... the
     selection by holding down Shift as you click"). Every press is in the
     white area, looked for at that very place."""
+    hold()
     from . import tempo
     from .mainwin import Layout
     import time
@@ -268,6 +288,7 @@ def select_to_here(main, hwnd, tries=3, synced=False):
         state["notches"] = count
         notches = count * direction * state["sign"]
         devlog.trace("tempo selection: wheel %+d (%s)" % (notches, "horizontal" if state["horizontal"] else "vertical"))
+        hold(count * 0.03 + 2.5)
         if not actuator.wheel(main.pid, (lo + hi) // 2, y, notches, horizontal=state["horizontal"], spacing=30):
             fail("Melodyne is not in front")
             return
@@ -541,6 +562,7 @@ def user_key():
 def signature_here(main, hwnd, turns=0, synced=False, last=None, keys=None):
     """Alt+Shift+B: the time signature strip double-clicked in the bar at the
     playhead; what is typed then goes into Melodyne's field (Enter ends)."""
+    hold()
     from . import tempo
     from .mainwin import Layout
     if keys is None:
@@ -643,6 +665,7 @@ def signature_here(main, hwnd, turns=0, synced=False, last=None, keys=None):
                 return
             notches = count * (1 if later_bars else -1) * _wheel["sign"]
             devlog.trace("time signature: wheel %+d to bar %d" % (notches, target))
+            hold(count * 0.03 + 2.5)
             if turns == 0:
                 ui.message("finding bar %d" % target)
             if not actuator.wheel(main.pid, (lo + hi) // 2, top + area[0] + int(BELOW_TOP * s), notches,
@@ -659,10 +682,18 @@ def signature_here(main, hwnd, turns=0, synced=False, last=None, keys=None):
             # it, 2026-11-14.)
             ui.message("the bars are too narrow here: zoom in with Alt+Z, then Alt+Shift+B again")
             return
-        column = _column(x + width / 2.0)
-        strip = lane(column, s) if column else None
+        # Several places in the bar, not only its middle: in a 6/4 bar the
+        # middle is the line of beat 4, and a region boundary may lie there
+        # too ("no strip" twice in bar 31, 2026-11-16).
+        strip = None
+        for part in (0.5, 0.42, 0.58, 0.3, 0.7):
+            column = _column(x + width * part)
+            strip = lane(column, s) if column else None
+            if strip is not None:
+                break
         if strip is None:
-            devlog.trace("time signature: bar %d, line %d: no strip" % (target, x))
+            devlog.trace("time signature: bar %d, line %d, %d px wide: no strip" % (target, x, width))
+            devlog.picture("nostrip", int(x) - 10, top, int(width) + 20, int(80 * s))
             ui.message("the time signature strip was not found; nothing done")
             return
         cy = top + (strip[0] + strip[1]) // 2
@@ -736,12 +767,10 @@ def signature_here(main, hwnd, turns=0, synced=False, last=None, keys=None):
                 orig = "%d/%d" % tempomap.signature_at(song, target, offset or 0)
             typing.update(text=None, pos=0, orig=orig, offset=offset)
             devlog.trace("time signature: the field holds %r (selected)" % (orig,))
-            if existing:
-                ui.message("bar %d, time signature %s: type the new one, for example 3/4, then Enter. "
-                           "Escape keeps it" % (target, orig or "there"))
-            else:
-                ui.message("bar %d%s: type the new time signature, for example 3/4, then Enter. Escape cancels"
-                           % (target, ", now %s" % orig if orig else ""))
+            # Said as an edit field with its text selected (as NVDA says one).
+            held = ("%s selected" % _spell(orig)) if orig else "blank"
+            ui.message("bar %d, time signature edit, %s. Type for example 3 slash 4; Enter applies, "
+                       "Escape %s" % (target, held, "keeps it" if existing else "cancels"))
 
         # The pointer stays on the field until the typing ends.
         if not actuator.click(main.pid, cx, cy, double=True, gap=120, restore=False,
@@ -757,8 +786,8 @@ def signature_here(main, hwnd, turns=0, synced=False, last=None, keys=None):
 
 def _spell(text):
     """The field's text said character by character ("3 slash 4", not
-    "thirty-four"), or "empty"."""
-    return " ".join("slash" if c == "/" else c for c in text) if text else "empty"
+    "thirty-four"), or "blank"."""
+    return " ".join("slash" if c == "/" else c for c in text) if text else "blank"
 
 
 def signature_valid(text):
@@ -769,10 +798,21 @@ def signature_valid(text):
     return bool(m) and int(m.group(1)) >= 1 and int(m.group(2)) in (1, 2, 4, 8, 16, 32, 64)
 
 
+def field_now():
+    """The field's text as the add-on follows it (the old value while it is
+    still selected)."""
+    text = typing.get("text")
+    return text if text is not None else (typing.get("orig") or "")
+
+
 def typing_key(vk):
     """The field's text as the add-on sent it (the old value selected until
-    the first key): what to say for this key, and the text after it.
-    vk: a digit, "/" (0x6F), Backspace (8), Left (0x25), Right (0x27)."""
+    the first key), as any Windows edit field: what NVDA says for this key -
+    a character ("" for "blank") as for its other edit fields (forms.EditObject:
+    Backspace the character deleted, the arrows, Home, End and Delete the
+    character at the cursor), and the text after it in `typing`.
+    vk: a digit (0x60-0x69), "/" (0x6F), Backspace (8), Delete (0x2E),
+    Left (0x25), Right (0x27), Home (0x24), End (0x23)."""
     text, pos = typing.get("text"), typing.get("pos", 0)
     if vk in (0x25, 0x27, 0x24, 0x23):
         if text is None:
@@ -786,28 +826,31 @@ def typing_key(vk):
         else:
             pos = max(0, pos - 1) if vk == 0x25 else min(len(text), pos + 1)
         typing.update(text=text, pos=pos)
-        char = text[pos] if pos < len(text) else ""
-        return {"/": "slash"}.get(char, char) or "end"
+        return text[pos] if pos < len(text) else ""
     if vk == 0x2E:
         if text is None:
             text, pos = "", 0               # (the selected old value deleted)
         elif pos < len(text):
             text = text[:pos] + text[pos + 1:]
         typing.update(text=text, pos=pos)
-        return _spell(text)
+        return text[pos] if pos < len(text) else ""
     if vk == 0x08:
+        gone = ""
         if text is None:
             text, pos = "", 0               # (the selected old value deleted)
         elif pos > 0:
+            gone = text[pos - 1]
             text, pos = text[:pos - 1] + text[pos:], pos - 1
         typing.update(text=text, pos=pos)
-        return _spell(text)
+        if not text:
+            return ""
+        return gone or None                 # (nothing to delete: nothing said)
     char = "/" if vk == 0x6F else str(vk - 0x60)
     if text is None:
         text, pos = "", 0                   # (the first key replaces the selection)
     text, pos = text[:pos] + char + text[pos:], pos + 1
     typing.update(text=text, pos=pos)
-    return "slash" if char == "/" else char
+    return char
 
 
 def cancel(main, why="cancelled"):
