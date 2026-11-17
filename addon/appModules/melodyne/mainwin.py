@@ -439,16 +439,30 @@ class MainController(forms.FormController):
             self.app.sync.edited()
             self.tempo_changed()
 
+    _typed = None        # (field, the number typed, the value before, when): a tempo not read back yet
+
+    @staticmethod
+    def _number(text):
+        import re
+        m = re.search(r"\d+(?:\.\d+)?", text or "")
+        return float(m.group(0)) if m else None
+
     def value_typed(self, field, typed, old):
         # A tempo or time signature typed: one of the user's own undo steps, as
-        # a tempo command is (Ctrl+Z said "no edit of yours" after it). Judged
-        # by what was typed against the value before - not by the field read
-        # back: while playing the Tempo field changes by itself, and two tempos
-        # typed then were not counted, and the one counted was named by the
-        # moving field ("undo, Tempo about 95.00", 2026-11-12).
+        # a tempo command is (Ctrl+Z said "no edit of yours" after it) - but
+        # only once Melodyne is seen to have taken it (value_taken). Recorded
+        # at once, a tempo Melodyne refused counted all the same: typed in
+        # Assign Tempo it stayed 96.30, two "tempo 65" steps were recorded,
+        # and three Edit > Undo then went past the user's edits into the
+        # file's import - its tempo came back as detected (2026-11-16).
+        # Named by what was typed, not by the field read back: while playing
+        # the Tempo field changes by itself ("undo, Tempo about 95.00",
+        # 2026-11-12).
+        import re
+        import time
+        self._typed = None
         if field.form.id != "transport" or field.label not in ("Tempo", "Time signature"):
             return
-        import re
         new = re.sub(r"[^\d./]", "", typed or "")
         before = re.sub(r"[^\d./]", "", old or "")
         if not new:
@@ -457,8 +471,51 @@ class MainController(forms.FormController):
             same = abs(float(new) - float(before)) < 0.005 if "/" not in new else new == before
         except ValueError:
             same = new == before
-        if not same:
-            self.nav.step_edit_once("tempo", "%s %s" % (field.label.lower(), new))
+        if same:
+            return
+        self._typed = (field, new, old, time.time())
+        actuator.later(2500, self._typed_not_taken, field)
+
+    def value_taken(self, field, old):
+        """The field read back changed: Melodyne took the typed value."""
+        import time
+        typed, self._typed = self._typed, None
+        if typed is None or not self._same_field(typed[0], field) or time.time() - typed[3] > 5:
+            return
+        new = typed[1]
+        if field.label == "Tempo" and self._assign_mode():
+            # In Assign Tempo the field is the selection's average: taken only
+            # if it now shows (about) what was typed.
+            now, want = self._number(field.value), self._number(new)
+            if now is None or want is None or abs(now - want) > 0.05 * want:
+                devlog.trace("tempo typed %s, the field shows %r: not counted" % (new, field.value))
+                return
+        self.nav.step_edit_once("tempo", "%s %s" % (field.label.lower(), new))
+        devlog.trace("%s typed %s, taken (%r): an undo step" % (field.label, new, field.value))
+
+    def _typed_not_taken(self, field):
+        """Still not taken a moment later: Melodyne kept its value."""
+        typed = self._typed
+        if typed is None or not self._same_field(typed[0], field):
+            return
+        self._typed = None
+        devlog.trace("%s typed %s, Melodyne kept %r: no undo step" % (field.label, typed[1], field.value))
+        if field.label == "Tempo" and self._assign_mode():
+            ui.message("not taken: in Assign Tempo the Tempo field is the average of the bars selected; "
+                       "select bars first with Alt+Shift+S and Alt+Shift+E")
+
+    @staticmethod
+    def _same_field(a, b):
+        """The same field of the same panel (its object may be made anew)."""
+        return a is b or (a.label == b.label and getattr(a.form, "id", None) == getattr(b.form, "id", None))
+
+    def _assign_mode(self):
+        from . import tempo
+        hwnd = winapi.find_window("GNWindowDoc")
+        try:
+            return bool(hwnd) and tempo.editor_open(hwnd) is True and tempo.read_mode(hwnd) == "Assign Tempo"
+        except Exception:
+            return False
 
     def say_tempo_info(self, hwnd, what):
         """Alt+Shift+P: the tempo at the playhead; Alt+Shift+T: the song's

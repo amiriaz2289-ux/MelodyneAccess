@@ -410,6 +410,14 @@
    edits are still known after the add-on is reloaded (NVDA+Ctrl+F3), as long as Melodyne stays open.
    If the notes were lost this way: Ctrl+Shift+Z (Redo) until they are back, then set Options, Time Grid
    to a note value again.</p>
+<p>Edit › Undo and Edit › Redo in Melodyne's menu work exactly as <kbd>Ctrl+Z</kbd> and <kbd>Ctrl+Shift+Z</kbd>:
+   they say what they take back (<q>undo, D 3 joined with D 3</q>), the result is checked against Melodyne's data, and
+   the same steps are refused.</p>
+<p><strong>Tempo changes are undone with the Tempo Editor open.</strong> This is Melodyne's own rule: with the editor
+   closed, its Undo leaves the tempo as it is and takes back an earlier step instead. So when the step to undo is a tempo
+   change and the editor is closed, the add-on does not send it and says <q>a tempo change is undone with the Tempo Editor
+   open: Tempo options, Edit Tempo, then Ctrl+Z</q>. Open the editor (Tempo options, Edit Tempo) and press
+   <kbd>Ctrl+Z</kbd> again.</p>
 <p>When another file or project comes in - File › New, Open, Open Recent, Close, Revert to Version Last Saved,
    Import Audio, Import Tempo, or their shortcuts <kbd>Ctrl+N</kbd>, <kbd>Ctrl+O</kbd>, <kbd>Ctrl+Shift+O</kbd>,
    <kbd>Ctrl+W</kbd>, <kbd>Ctrl+Shift+I</kbd> - the edits made before are forgotten: Melodyne's newest undo step is then
@@ -571,6 +579,13 @@
       while you stay on it, a new tempo is said as it changes. Type a number and press <kbd>Enter</kbd> to set it.
       Only digits, the point, minus and slash go into it - a letter is never typed into a number field
       (a letter typed into the Tempo field while playing made Melodyne crash).</li>
+  <li><strong>How Melodyne takes a typed tempo.</strong> With a constant tempo, the song gets the new tempo. With a
+      changing tempo (<q>about</q>), Melodyne scales the whole tempo map by the same ratio, so each bar keeps its
+      character and the field shows the new tempo at the playhead. In <em>Assign Tempo</em>, the field is the average of
+      the bars selected in the Tempo Editor: with no bars selected Melodyne keeps its value, and you hear <q>not taken:
+      in Assign Tempo the Tempo field is the average of the bars selected; select bars first with Alt+Shift+S and
+      Alt+Shift+E</q>. A typed tempo counts as an edit of yours (and <kbd>Ctrl+Z</kbd> takes it back) only once Melodyne
+      has taken it.</li>
   <li><em>Tempo options</em> (right after it) says what <kbd>Enter</kbd> will do: <q>Tempo Editor closed. Enter: Edit Tempo
       or Assign Tempo</q> - then <kbd>Enter</kbd> lists the two modes; choose one (<q>Tempo Editor open, Edit Tempo</q>). Or
       <q>Tempo Editor open, Edit Tempo. Enter closes it</q> - then <kbd>Enter</kbd> closes the editor (<q>Tempo Editor closed</q>):

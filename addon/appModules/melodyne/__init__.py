@@ -1339,27 +1339,79 @@ class AppModule(appModuleHandler.AppModule):
     # Their shortcuts: (modifiers, key) as NVDA names them.
     _NEW_DOCUMENT_KEYS = {"control+n", "control+o", "control+shift+o", "control+w", "control+shift+i"}
 
+    class _UndoKey:
+        """Ctrl+Z (Ctrl+Shift+Z) as the add-on's undo takes it: Edit > Undo
+        chosen in the menu goes the same way (mainwin.note_key). Its own
+        send() does nothing - the undo goes by the menu's command there."""
+
+        def __init__(self, redo):
+            self.mainKeyName = "z"
+            self.vkCode = 0x5A
+            self.isExtended = False
+            self.isModifier = False
+            self.modifierNames = ("control", "shift") if redo else ("control",)
+            self.generalizedModifiers = [(0x11, False)] + ([(0x10, False)] if redo else [])
+            self.identifiers = ("kb:control+shift+z",) if redo else ("kb:control+z",)
+
+        fallback = None
+
+        def send(self):
+            # (Only where note_key cannot take it - no Note Editor in view.)
+            if self.fallback is not None:
+                self.fallback()
+
     def _menu_undo(self, redo):
-        """Edit > Undo / Redo by Enter. True if held back. With no edit of the
-        add-on's left, Melodyne's next undo steps are its own first ones - the
-        import of the file: two menu Undos after a fresh import took the
-        notes away and set the Time Grid to Seconds (2026-11-12, 20:37 and
-        21:02 - the second time through a warning that let a second Enter
-        pass). Refused, as Ctrl+Z is; never let through. Else the step is
-        taken off the list's own record, as Ctrl+Z does."""
+        """Edit > Undo / Redo by Enter. True if held back. Taken as Ctrl+Z
+        (Ctrl+Shift+Z) is: the same refusals (no edit of the user's left - the
+        file's import would be undone; a tempo change with the Tempo Editor
+        closed - Melodyne would take back another step), the same words
+        ("undo, D 3 joined with D 3") and the same check by the export. Let
+        through as it was, three menu Undos with the Tempo Editor closed went
+        past the user's edits into the import: its tempo came back as
+        detected, and nothing was said (2026-11-16)."""
         import ui
         nav = self.main.nav
         if not redo and not nav.has_edits():
             ui.message("no edit of yours to undo: Melodyne would undo the file's import and lose the notes")
             return True
-        try:
+        self.menu.close()
+        key = self._UndoKey(redo)
+
+        def direct():
+            # No Note Editor in view: Melodyne's command itself, with the same
+            # tempo rule as Ctrl+Z.
+            from . import tempo
+            hwnd = self._main_hwnd_in_front()
+            if not hwnd:
+                return
+            kind = nav.step_kind(redo)
+            if kind and kind[0] == "tempo" and tempo.editor_open(hwnd) is False:
+                ui.message("a tempo change is undone with the Tempo Editor open: "
+                           "Tempo options, Edit Tempo, then Ctrl+Z")
+                return
+            words = nav.undo_words(redo)
+            if winapi.post_fresh_command(winapi.root(hwnd), ("Edit", "Redo" if redo else "Undo")) is None:
+                return
             nav.undone(redo)
-            self.main.tempo_changed()            # (a tempo step perhaps: the map is read again)
+            self.main.tempo_changed()
             if self.sync is not None:
-                self.sync.edited()               # (the notes changed: exported again before use)
-        except Exception:
-            log.debugWarning("Melodyne Access: menu undo not recorded", exc_info=True)
-        return False
+                self.sync.edited()
+            ui.message("%s, %s" % ("redo" if redo else "undo", words) if words else ("redo" if redo else "undo"))
+
+        key.fallback = direct
+
+        def go(tries=20):
+            hwnd = self._main_hwnd_in_front()
+            if (self.menu.is_open or not hwnd) and tries > 0:
+                actuator.later(50, go, tries - 1)
+                return
+            if not hwnd:
+                ui.message("Melodyne's main window must be in front")
+                return
+            self.main.note_key(hwnd, key)
+
+        actuator.later(100, go)
+        return True
 
     def script_menuActivate(self, gesture):
         """Enter or Space on a menu item. Space works like Enter (Windows menus

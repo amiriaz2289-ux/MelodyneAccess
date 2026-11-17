@@ -59,6 +59,11 @@ To be the first public release, 2.4.0 (planned for 2026-12-05). Pre-releases for
   arrows the character at the cursor, Up and Down and NVDA's read-line keys the whole field; NVDA's keys no longer
   close it; Num Lock and Caps Lock are passed on without a message.
 - Adding a tempo region boundary where the nearest beat has one says so.
+- A tempo typed in the Transport panel counts as an undo step only once Melodyne has taken it (typed in Assign Tempo
+  with no bars selected it is not taken, and that is said). Before, refused tempos were counted, and Edit › Undo then
+  went past the user's edits into the file's import - the song's tempo did not come back.
+- Edit › Undo and Edit › Redo work as `Ctrl+Z` and `Ctrl+Shift+Z`: what is undone is said, checked by the export, and a
+  tempo change is refused with the Tempo Editor closed (Melodyne would take back another step).
 
 ## [2.3.x] — 2026-11
 
