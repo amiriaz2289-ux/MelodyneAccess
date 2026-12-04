@@ -5,9 +5,12 @@ ideas are as valuable as code.
 
 ## Reporting a bug
 
-Please use the **Bug report** issue form and attach a report zip (Melodyne Access settings → *Create a report to
-send*). Say what you did, what you heard, and what you expected. A report from the moment the problem happens is
-usually enough to find the cause.
+For help or a private report, message Amirali on Telegram at [@Amir20773](https://t.me/Amir20773). To track
+a bug publicly, use the [Bug report form](../../issues/new/choose). Include your NVDA, Melodyne, and Melodyne
+Access versions, the keys you pressed, what NVDA said, and what you expected.
+
+A troubleshooting ZIP is optional. In Melodyne Access settings, choose **Create a report to send** to make one.
+Review it before sharing because it may contain screenshots, file or project names, and the NVDA log.
 
 ## Building
 
@@ -53,10 +56,25 @@ A few principles the code follows:
 
 ## Releasing
 
-1. Update the version in `addon/manifest.ini` and add a section to `CHANGELOG.md`.
-2. Commit, then tag the commit: `git tag v2.4.0` and `git push --tags`.
-3. The *Release* workflow checks that the tag matches the manifest, runs the tests, builds the add-on and publishes a
-   GitHub release with the package attached and the changelog section as its notes.
+Update the version in `addon/manifest.ini` and add a matching section to `CHANGELOG.md`. Run the tests on
+Windows and build the package from the exact commit you intend to tag.
+
+### NVDA Add-on Store beta
+
+1. Use a numeric version in the manifest, such as `2.4.1`, and tag the verified commit with a matching Store
+   tag, such as `store-2.4.1`. Push only that tag.
+2. Create a GitHub **Pre-release** for that tag and attach the verified `.nvda-addon`. The Store tag keeps this
+   release outside the automatic `v*` workflow, which treats numeric versions as stable.
+3. In the [Add-on registration form](https://github.com/nvaccess/addon-datastore/issues/new?template=registerAddon.yml),
+   select **beta** and provide the direct package URL and the source URL for that tag.
+4. Keep submitted download URLs and their package contents intact. Use a new version, tag, and download URL
+   for the next Store submission.
+
+### Releases managed by the GitHub workflow
+
+The *Release* workflow runs for `v*` tags. It checks the tag against the manifest, runs the tests, and builds and
+publishes the add-on. It marks versions with a prerelease suffix as **Pre-release** and publishes plain numeric
+`v*` versions as stable.
 
 ## Code of conduct
 

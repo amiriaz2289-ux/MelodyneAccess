@@ -15,7 +15,7 @@ body:
     attributes:
       label: Versions
       description: Melodyne Access, NVDA, and Melodyne versions.
-      placeholder: "Melodyne Access 2.4.0-beta.2, NVDA 2026.3, Melodyne 5.4.2.6"
+      placeholder: "Melodyne Access 2.4.1, NVDA 2026.3, Melodyne 5.4.2.6"
     validations:
       required: true
   - type: input

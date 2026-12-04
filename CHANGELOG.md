@@ -5,6 +5,9 @@ the version in `addon/manifest.ini` is the single source of truth.
 
 ## [Unreleased]
 
+- Clarified how to open the setup instructions and aligned bug-report guidance with Telegram support.
+- Documented the release process for Store betas and updated the bug form's version example.
+
 ## [2.4.1] — Beta
 
 This build uses a numeric package version for NVDA Add-on Store submission. It contains the same add-on code and bundled guide as the previous GitHub beta.
@@ -103,5 +106,3 @@ include the key you pressed, what NVDA said, and what you expected in your repor
 - Note navigation from Melodyne's MIDI data; pitch, cents and timing edits; undo and redo with descriptions.
 - Melodyne's menus, dialogs and Preferences as standard Windows controls; panels with `F6`.
 - Zoom so that short notes can be selected; playback keys with spoken position.
-
-[2.4.0]: ../../releases/tag/v2.4.0

@@ -16,14 +16,14 @@
 ## Get started
 
 1. [Download the beta](../../releases/tag/store-2.4.1). Open the `.nvda-addon` while NVDA is running, confirm installation, and restart NVDA.
-2. Close and reopen Melodyne if it was already running. The add-on prepares the settings it relies on while Melodyne is closed. The [User Guide](addon/doc/en/readme.html#setup) lists these settings and explains where the backup is saved.
+2. Close and reopen Melodyne if it was already running. The add-on prepares the settings it relies on while Melodyne is closed. The [User guide](#user-guide) explains which settings change and where the backup is saved.
 3. Open a vocal recording, press `Alt+M` to sync the notes, and press `Right Arrow` to hear a note.
 
 Try the beta with a copy of a project before using it for important edits.
 
 ### User guide
 
-In NVDA's Add-on Store, select Melodyne Access and choose **Help**. The guide covers commands, setup, and troubleshooting. Its [HTML source](addon/doc/en/readme.html) is also in this repository.
+In NVDA's Add-on Store, select Melodyne Access and choose **Help**. The guide covers commands, setup, and troubleshooting. For the settings backup, open **What the add-on sets up in Melodyne** in the guide. The [HTML source](addon/doc/en/readme.html) is also in this repository.
 
 ## Compatibility and known limitations
 
