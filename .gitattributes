@@ -1,0 +1,3 @@
+# Preserve the installed add-on's source bytes in release builds.
+/addon/appModules/** -text
+/addon/globalPlugins/** -text

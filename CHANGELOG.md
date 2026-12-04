@@ -17,8 +17,6 @@ include the key you pressed, what NVDA said, and what you expected in your repor
 
 ### New in beta.2
 
-- When Melodyne refuses Edit › Undo or Redo with the Note Editor out of view, Melodyne Access reports
-  that the command is unavailable and leaves its history in place.
 - The installation guide, compatibility notes, and reporting instructions are easier to find. Telegram is
   the primary contact, and email is also available.
 - Added contributor and supporter credits and a project support page.
