@@ -5,6 +5,10 @@ the version in `addon/manifest.ini` is the single source of truth.
 
 ## [Unreleased]
 
+## [2.4.1] — Beta
+
+This build uses a numeric package version for NVDA Add-on Store submission. It contains the same add-on code and bundled guide as the previous GitHub beta.
+
 ## [2.4.0-beta.2]
 
 Melodyne Access started with a practical question: could I tune a vocal in Melodyne using NVDA and my keyboard?
