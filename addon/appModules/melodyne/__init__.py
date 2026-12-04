@@ -1389,9 +1389,11 @@ class AppModule(appModuleHandler.AppModule):
                 ui.message("a tempo change is undone with the Tempo Editor open: "
                            "Tempo options, Edit Tempo, then Ctrl+Z")
                 return
-            words = nav.undo_words(redo)
-            if winapi.post_fresh_command(winapi.root(hwnd), ("Edit", "Redo" if redo else "Undo")) is None:
+            command = "Redo" if redo else "Undo"
+            if winapi.post_fresh_command(winapi.root(hwnd) or hwnd, ("Edit", command)) is not True:
+                ui.message("nothing to redo" if redo else "nothing to undo")
                 return
+            words = nav.undo_words(redo)
             nav.undone(redo)
             self.main.tempo_changed()
             if self.sync is not None:

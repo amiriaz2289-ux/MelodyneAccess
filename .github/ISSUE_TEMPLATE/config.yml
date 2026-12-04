@@ -1,8 +1,8 @@
 blank_issues_enabled: true
 contact_links:
-  - name: E-mail the author
-    url: mailto:amiriaz2289@gmail.com
-    about: For a report you prefer not to post publicly.
-  - name: Telegram
+  - name: Contact Amirali on Telegram
     url: https://t.me/Amir20773
-    about: A quick question or a report by Telegram (@Amir20773).
+    about: Telegram is where Amirali is most active.
+  - name: E-mail Amirali
+    url: mailto:amiriaz2289@gmail.com
+    about: Another way to get in touch or share a report privately.

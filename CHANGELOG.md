@@ -5,7 +5,25 @@ the version in `addon/manifest.ini` is the single source of truth.
 
 ## [Unreleased]
 
-To be the first public release, 2.4.0 (planned for 2026-12-05). Pre-releases for testing: 2.4.0-beta.N.
+## [2.4.0-beta.2]
+
+Melodyne Access started with a practical question: could I tune a vocal in Melodyne using NVDA and my keyboard?
+I chose 5 December 2026 (14 Azar 1405), my birthday, to share it as a public beta. Thank you to everyone who
+helped me get it here.
+
+This beta brings the note navigation, editing, and tempo fixes made since beta.1 into a new installable
+package. Try it with a copy of a project you know well. If a command behaves differently on your setup,
+include the key you pressed, what NVDA said, and what you expected in your report.
+
+### New in beta.2
+
+- When Melodyne refuses Edit › Undo or Redo with the Note Editor out of view, Melodyne Access reports
+  that the command is unavailable and leaves its history in place.
+- The installation guide, compatibility notes, and reporting instructions are easier to find. Telegram is
+  the primary contact, and email is also available.
+- Added contributor and supporter credits and a project support page.
+
+### Changes in the 2.4 beta series
 
 ### Added
 - **Tempo:** the tempo at the playhead (`Alt+Shift+P`) and of the whole song (`Alt+Shift+T`); the Tempo Editor

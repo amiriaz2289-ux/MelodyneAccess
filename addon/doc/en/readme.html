@@ -119,11 +119,10 @@
 <header class="top" role="banner">
   <div class="inner">
     <h1>Melodyne Access</h1>
-    <p>Edit vocals in Celemony Melodyne 5 with NVDA: move between notes, hear their pitch and cents,
-       correct pitch and timing, undo and redo — every change announced, and checked against
-       Melodyne's own data.</p>
+    <p>Edit vocals in Celemony Melodyne 5 Studio with NVDA. Move between notes by keyboard, hear their pitch
+       and timing, and use the editing and tempo commands in this guide.</p>
     <ul class="badges" aria-label="At a glance">
-      <li>Version 2.4</li>
+      <li>Public beta · GitHub Releases</li>
       <li>NVDA 2024.1 or later (tested with 2026.3)</li>
       <li>Melodyne 5 Studio (tested with 5.4.2.6)</li>
       <li>Windows display scale 100 % (tested at 1920 × 1080)</li>
@@ -136,7 +135,7 @@
 <nav class="toc" aria-labelledby="toc-title">
   <h2 id="toc-title">Contents</h2>
   <ol>
-    <li><a href="#start">Getting started</a></li>
+    <li><a href="#start">Install and try your first note</a></li>
     <li><a href="#setup">What the add-on sets up in Melodyne</a></li>
     <li><a href="#notes">Moving between notes</a></li>
     <li><a href="#select">Selecting notes</a></li>
@@ -158,26 +157,27 @@
     <li><a href="#speech">Understanding what you hear</a></li>
     <li><a href="#trouble">Troubleshooting</a></li>
     <li><a href="#logs">Sending a report</a></li>
-    <li><a href="#about">About, credits and contact</a></li>
+    <li><a href="#about">About Melodyne Access</a></li>
   </ol>
 </nav>
 
 <section aria-labelledby="start">
-<h2 id="start">Getting started</h2>
+<h2 id="start">Install and try your first note</h2>
 <ol class="steps">
-  <li>Install <strong>melodyneAccess-(version).nvda-addon</strong>: open the file, choose <em>Yes</em>, and restart NVDA when asked.</li>
-  <li><strong>Close Melodyne once and open it again.</strong> While Melodyne is closed the add-on puts in the
-      shortcuts and settings it needs (see <a href="#setup">What the add-on sets up in Melodyne</a>). If Melodyne was open, it says
-      <q>close Melodyne once and open it again</q>.</li>
-  <li>Open a song in Melodyne and wait a moment while Melodyne finds its notes.</li>
-  <li>Press <kbd>Alt+M</kbd> to sync the notes, for example <q>526 notes synced</q>. After that the add-on
-      keeps them in sync by itself.</li>
-  <li>Use <kbd>Right Arrow</kbd> and <kbd>Left Arrow</kbd> to go from note to note.</li>
+  <li>Download the beta <strong>.nvda-addon</strong> from
+      <a href="https://github.com/amiriaz2289-ux/MelodyneAccess/releases">GitHub Releases</a>.</li>
+  <li>Open it while NVDA is running, confirm installation, and restart NVDA. You can also choose
+      <strong>Install from external source</strong> in NVDA's Add-on Store and select the downloaded file.</li>
+  <li>If Melodyne was open, close it and reopen it. The add-on prepares the settings it relies on while
+      Melodyne is closed. See <a href="#setup">What the add-on sets up in Melodyne</a> for the settings
+      it changes and the location of the backup.</li>
+  <li>Open a vocal recording and give Melodyne a moment to find its notes. Press <kbd>Alt+M</kbd> to sync
+      the notes, then use <kbd>Right Arrow</kbd> and <kbd>Left Arrow</kbd> to move between them.</li>
 </ol>
-<div class="tip"><strong>Screen settings</strong>
-  The add-on reads Melodyne's screen. It is tested with Windows' display scale at <strong>100 %</strong>
-  (Settings, System, Display, Scale) at 1920 × 1080, and Melodyne's default look; other screen sizes work, other
-  scales are not tested yet.</div>
+<div class="tip"><strong>Tested setup</strong>
+  Use the English Melodyne interface, the default appearance, and Windows display scaling at
+  <strong>100%</strong>. The documented test setup uses a 1920 × 1080 display. Try the beta with a copy
+  of a project before using it for important edits.</div>
 <div class="tip"><strong>Tip</strong>
   Keep Num Lock on. With Num Lock off, the number pad's period is Delete and removes the selected note.</div>
 </section>
@@ -750,34 +750,27 @@
   <li>In Melodyne, do again what went wrong.</li>
   <li>Back in the same settings page, press <strong>Create a report to send</strong>. The add-on makes
       <em>MelodyneAccess-report-(date).zip</em> in the log folder and opens that folder.</li>
-  <li>Send the file, with a few words about what you did and what you expected, to the address in
-      <a href="#about">About</a> (or attach it to an issue on GitHub).</li>
+  <li>Report the keys you pressed, what NVDA said, and what you expected.
+      If you choose to share a ZIP, review its contents before sending it. For private reports, use
+      Telegram or email as listed in <a href="#about">About Melodyne Access</a>.</li>
 </ol>
 <p><strong>What a report holds:</strong> what the add-on did in Melodyne, what NVDA said in Melodyne (only speech
-   from Melodyne and the add-on — other programs are never recorded, and <em>Include what NVDA says</em> can be
-   unchecked), small pictures of parts of Melodyne's screen where something could not be read, NVDA's own log, and the
+   from Melodyne and the add-on, if <em>Include what NVDA says</em> is enabled), small pictures of parts of
+   Melodyne's screen where something could not be read, NVDA's own log, and the
    versions of the add-on, NVDA, Melodyne and Windows. Each log is kept under 2 MB (the one before is kept as well), so
    the folder stays a few megabytes. The log folder is <em>Documents\Melodyne Access logs</em> unless you choose
    another one (<em>Browse...</em>); <em>Clear the log</em> empties it. Switch the log off again when you are done.</p>
 </section>
 
 <section aria-labelledby="about">
-<h2 id="about">About, credits and contact</h2>
-<p>Melodyne Access was made so that blind and visually impaired singers, producers and engineers can tune and edit
-   vocals in Melodyne themselves, with the same confidence as anyone else: every action is spoken, and every change is
-   checked against Melodyne's own data before it is reported.</p>
-<dl>
-  <dt>Project lead, design and testing</dt><dd>Amirali Amiri</dd>
-  <dt>Testing</dt><dd>Mehdi Farahmand (<a href="https://github.com/mmfarahmand">@mmfarahmand</a> on GitHub), on a second computer - thank you, Mehdi</dd>
-  <dt>Code</dt><dd>Written by Claude (Anthropic) in Claude Code, from Amirali's design, testing and feedback</dd>
-  <dt>Contact</dt><dd>E-mail <a href="mailto:amiriaz2289@gmail.com">amiriaz2289@gmail.com</a>, Telegram
-      <a href="https://t.me/Amir20773">@Amir20773</a></dd>
-  <dt>License</dt><dd>GNU General Public License, version 2 (the license of NVDA itself): free to use, study,
-      share and improve.</dd>
-</dl>
-<p>It was built over about a month of daily work, from October 2026, and its first public release is on
-   5 December 2026 (14 Azar 1405), Amirali's birthday. A stable version is planned for the NVDA Add-on Store. Ideas,
-   reports and tests are very welcome.</p>
+<h2 id="about">About Melodyne Access</h2>
+<p>Melodyne Access is an independent NVDA add-on for Celemony Melodyne 5 Studio. It gives blind and low-vision
+   users keyboard and spoken access to common vocal-editing tasks. The project is led by Amirali Amiri and
+   released under the GNU General Public License, version 2.</p>
+<p>The <a href="https://github.com/amiriaz2289-ux/MelodyneAccess">Melodyne Access repository</a> has credits,
+   downloads, bug reports, and ways to support the project.</p>
+<p>Amirali is most active on Telegram at <a href="https://t.me/Amir20773">@Amir20773</a>.
+   You can also email <a href="mailto:amiriaz2289@gmail.com">amiriaz2289@gmail.com</a>.</p>
 </section>
 
 </main>
