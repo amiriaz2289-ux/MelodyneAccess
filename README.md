@@ -4,6 +4,8 @@ Edit vocals in Celemony Melodyne 5 Studio with NVDA. Move through detected notes
 
 **Public beta.** Download the `.nvda-addon` from [GitHub Releases](../../releases). Start with an English Melodyne interface, the default appearance, and Windows display scaling at 100%.
 
+[Donations](SUPPORT.md)
+
 ## What you can do
 
 - Navigate and select notes by time or pitch. Hear note names, cents, bars, and beats.
@@ -56,7 +58,7 @@ Thank you to Mahdi Ghaderi for financially supporting the development of Melodyn
 
 The add-on was developed with Claude Code, guided by Amirali's design, testing, and feedback.
 
-## Support the project
+## Donations
 
 If Melodyne Access helps you work in Melodyne, you can [support its development](SUPPORT.md) with a voluntary donation. Testing on a different setup and sending a clear bug report are also valuable ways to help.
 

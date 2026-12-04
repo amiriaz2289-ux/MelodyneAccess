@@ -1,4 +1,4 @@
-# Support Melodyne Access
+# Donations to Melodyne Access
 
 Melodyne Access is free and open source. If it helps you work in Melodyne, you can make a voluntary donation to support its development.
 
