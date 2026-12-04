@@ -4,7 +4,7 @@
 
 **Public beta · Windows · English Melodyne interface**
 
-[Download the NVDA add-on](../../releases/download/v2.4.0-beta.2/melodyneAccess-2.4.0-beta.2.nvda-addon) · [Release notes](../../releases/tag/v2.4.0-beta.2) · [User guide](addon/doc/en/readme.html) · [Get help on Telegram](https://t.me/Amir20773) · [Donations](SUPPORT.md)
+[Download the NVDA add-on](../../releases/download/v2.4.0-beta.2/melodyneAccess-2.4.0-beta.2.nvda-addon) · [Release notes](../../releases/tag/v2.4.0-beta.2) · [User guide](#user-guide) · [Get help on Telegram](https://t.me/Amir20773) · [Donations](SUPPORT.md)
 
 ## What you can do
 
@@ -19,7 +19,11 @@
 2. Close and reopen Melodyne if it was already running. The add-on prepares the settings it relies on while Melodyne is closed. The [User Guide](addon/doc/en/readme.html#setup) lists these settings and explains where the backup is saved.
 3. Open a vocal recording, press `Alt+M` to sync the notes, and press `Right Arrow` to hear a note.
 
-Try the beta with a copy of a project before using it for important edits. The [User Guide](addon/doc/en/readme.html) covers commands, setup, and troubleshooting. You can also open it with **Help** for Melodyne Access in NVDA's Add-on Store.
+Try the beta with a copy of a project before using it for important edits.
+
+### User guide
+
+In NVDA's Add-on Store, select Melodyne Access and choose **Help**. The guide covers commands, setup, and troubleshooting. Its [HTML source](addon/doc/en/readme.html) is also in this repository.
 
 ## Compatibility and known limitations
 
@@ -49,7 +53,7 @@ Amirali Amiri ([@amiriaz2289-ux](https://github.com/amiriaz2289-ux)) — project
 
 ### Contributors
 
-- Abolfazl Ghasemi — project contributor.
+- Abolfazl Ghasemi ([@abolfazlghasemi0033](https://github.com/abolfazlghasemi0033)) — project contributor.
 - Mehdi Farahmand ([@mmfarahmand](https://github.com/mmfarahmand)) — contributor and tester. His testing on a second Windows setup helped uncover issues we had missed.
 
 ### Project supporter
