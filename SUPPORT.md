@@ -1,19 +1,36 @@
-# Donations to Melodyne Access
+# Donate to Melodyne Access
 
-Melodyne Access is free and open source. If it helps you work in Melodyne, you can make a voluntary donation to support its development.
+Melodyne Access is free and open source. If the add-on helps you work in Melodyne, a voluntary donation helps support its development.
 
-Use the asset and network listed with each address.
+**Jump to an address:** [USDT · Ethereum](#usdt-on-ethereum-erc-20) · [USDT · TRON](#usdt-on-tron-trc-20) · [USDT · BNB Smart Chain](#usdt-on-bnb-smart-chain-bep-20) · [Gram · TON](#gram-on-ton)
+
+> [!IMPORTANT]
+> In your wallet or exchange, select the exact asset and network listed above the address. Ethereum and BNB Smart Chain use the same address here, so check the network separately.
 
 ## USDT on Ethereum (ERC-20)
 
-`0x1940F260102910523d98bb5eAB974Ee664321FDe`
+```text
+0x1940F260102910523d98bb5eAB974Ee664321FDe
+```
 
 ## USDT on TRON (TRC-20)
 
-`TTXTLKFmBfnbJnCCGQYCYNQWXk8wt3GN7j`
+```text
+TTXTLKFmBfnbJnCCGQYCYNQWXk8wt3GN7j
+```
+
+## USDT on BNB Smart Chain (BEP-20)
+
+```text
+0x1940F260102910523d98bb5eAB974Ee664321FDe
+```
 
 ## Gram on TON
 
-`UQDJfNDOvFd2IhK9VjTNpZYHBiLSZjGAYbTUSrKiOw3Rks7C`
+```text
+UQDJfNDOvFd2IhK9VjTNpZYHBiLSZjGAYbTUSrKiOw3Rks7C
+```
 
-Testing on a different setup and [reporting problems](../../issues/new/choose) also helps. Thank you for supporting Melodyne Access.
+## Other ways to help
+
+Try the add-on on a different setup or [share a bug report](../../issues/new/choose). Thank you for supporting Melodyne Access.
