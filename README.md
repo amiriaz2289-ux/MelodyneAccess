@@ -1,10 +1,10 @@
 # Melodyne Access
 
-Edit vocals in Celemony Melodyne 5 Studio with NVDA. Move through detected notes with the keyboard, hear their pitch and timing, and make changes to pitch, timing, loudness, and formants.
+**Vocal editing in Celemony Melodyne 5 Studio with NVDA.** Navigate detected notes by keyboard, hear their pitch and timing, and adjust pitch, timing, loudness, and formants.
 
-**Public beta.** Download the `.nvda-addon` from [GitHub Releases](../../releases). Start with an English Melodyne interface, the default appearance, and Windows display scaling at 100%.
+**Public beta · Windows · English Melodyne interface**
 
-[Donations](SUPPORT.md)
+[Download the NVDA add-on](../../releases/download/v2.4.0-beta.2/melodyneAccess-2.4.0-beta.2.nvda-addon) · [Release notes](../../releases/tag/v2.4.0-beta.2) · [User guide](addon/doc/en/readme.html) · [Get help on Telegram](https://t.me/Amir20773) · [Donations](SUPPORT.md)
 
 ## What you can do
 
@@ -15,7 +15,7 @@ Edit vocals in Celemony Melodyne 5 Studio with NVDA. Move through detected notes
 
 ## Get started
 
-1. Download the beta package from [Releases](../../releases). Open it while NVDA is running, confirm installation, and restart NVDA.
+1. [Download the beta](../../releases/tag/v2.4.0-beta.2). Open the `.nvda-addon` while NVDA is running, confirm installation, and restart NVDA.
 2. Close and reopen Melodyne if it was already running. The add-on prepares the settings it relies on while Melodyne is closed. The [User Guide](addon/doc/en/readme.html#setup) lists these settings and explains where the backup is saved.
 3. Open a vocal recording, press `Alt+M` to sync the notes, and press `Right Arrow` to hear a note.
 
@@ -29,11 +29,11 @@ Try the beta with a copy of a project before using it for important edits. The [
 
 ## Get help and report a problem
 
-- **Telegram is where I'm most active.** Contact me at [@Amir20773](https://t.me/Amir20773). You can also email [amiriaz2289@gmail.com](mailto:amiriaz2289@gmail.com).
-- **For a bug we can track**, [open a GitHub issue](../../issues/new/choose). Include your NVDA, Melodyne, and Melodyne Access versions, the keys you pressed, what NVDA said, and what you expected to happen. For a control that could not be found or read, include your Windows display scaling.
-- **If you need to share a report privately**, contact me through Telegram or email. Review the report ZIP before sharing it. It may include screenshots, file or project names, and the NVDA log.
+Message Amirali on Telegram at [@Amir20773](https://t.me/Amir20773).
 
-Troubleshooting logs are off by default. The add-on creates report files on your computer when you request one. You choose where to send them.
+Include your NVDA, Melodyne, and Melodyne Access versions, the keys you pressed, what NVDA said, and what you expected. If a control could not be found or read, include your Windows display scaling.
+
+A short description is enough to start. If you send a troubleshooting ZIP, review it first. It may include screenshots, file or project names, and the NVDA log.
 
 See [Contributing](CONTRIBUTING.md) to build the add-on or run the tests, and the [Changelog](CHANGELOG.md) for recent changes.
 
